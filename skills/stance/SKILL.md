@@ -100,6 +100,20 @@ integration step.
   largest repeated cost. **WIP trail:** packets for tasks likely to exceed one sitting carry the
   template's WIP-note line; repairs likely to outlive the session prefer the headless route,
   which can be resumed.
+- **Design work** (builders, engine workers on mocks, directions or motion) uses
+  `templates/design-brief-packet.md`: every design value decided; when a value does not work or two
+  requirements conflict, the worker stops and reports the options for the design lead to decide. The
+  dispatcher (the design lead) reviews every flagged item and adopts or changes it before the owner
+  sees the work. packet-check reads a design brief by a fixed contract, not as Markdown (a code fence
+  hides nothing; lines end only at LF, CRLF or CR): line 1 is the `# ` title and the first non-blank
+  line after it is the Brief kind line, given once (letter case, and spaces or tabs around `design`,
+  are ignored; a second unindented one fails); the Design authority line is given once, unindented,
+  with the template's sentence word for word (runs of whitespace count as one space; emphasis,
+  rewording or wrapping fail), followed by a blank line or the end of the file; the report keeps
+  `## Decisions for the design lead` and `## Open readings`. In a design brief every unindented
+  Design authority line is that field wherever it sits (a fence included), so indent a quoted example
+  of either line. In a plain packet only an unindented design Brief kind line is read: right after the
+  title it makes the packet a design brief; anywhere else it fails as misplaced.
 - **Check every packet before launch:** `python3 ~/.agents/skills/stance/scripts/packet-check.py <packet>`.
   A failing packet is fixed, never launched.
 - Browser work and `git push` stay with the session.
