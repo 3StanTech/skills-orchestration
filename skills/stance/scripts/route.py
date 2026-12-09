@@ -105,6 +105,19 @@ def not_installed(fam: str) -> bool:
     return fam == "gpt" and not GPT_CATALOG and not shutil.which("codex")
 
 
+def missing_launcher(fam: str) -> str | None:
+    """The absent CLI that launches this family on this machine, or None.
+
+    A family the machine cannot launch (a cloud container without Codex or Grok) must not be
+    offered on a menu. GPT also needs Codex for its catalog; Grok's catalog ships as a file,
+    so only the menu hides it: validate still checks that file."""
+    if not_installed(fam):
+        return "codex"
+    if fam == "grok" and not shutil.which("grok"):
+        return "grok"
+    return None
+
+
 def gpt_catalog() -> dict[str, dict]:
     """Launchable GPT identities only: the wrapper's family rule, minus models Codex hides
     (internal or routing aliases are never offered, even when the bundled catalog lists them)."""
@@ -232,8 +245,9 @@ def menu(args) -> list[str]:
     for fam in FAMILY_NAMES:
         if (args.family and fam != args.family) or not is_active(fams, fam):
             continue
-        if not_installed(fam):
-            print(f"menu\t{fam}: skipped, codex is not installed (no catalog source)", file=sys.stderr)
+        cli = missing_launcher(fam)
+        if cli:
+            print(f"menu\t{fam}: skipped, {cli} is not installed on this machine", file=sys.stderr)
             continue
         # A broken catalog would silently hide a family the owner can use: fail instead.
         for model, spec in cats.models(fam).items():

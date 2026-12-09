@@ -187,6 +187,22 @@ class Menu(RouteHarness):
         self.assertFalse([m for m in models if m.startswith("gpt-")])
         self.assertIn("codex is not installed", r.stderr)
 
+    def test_grok_without_its_cli_is_skipped(self):
+        self.families["families"]["grok"] = {"active": True}
+        self.write_families()
+        bin_dir = self.dir / "bin"
+        bin_dir.mkdir()
+        self.env["PATH"] = str(bin_dir)  # no grok on PATH (a cloud container)
+        r = subprocess.run([sys.executable, str(ROUTE), "menu"], env=self.env, text=True, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse([line for line in r.stdout.splitlines() if line.startswith("grok-")])
+        self.assertIn("grok is not installed", r.stderr)
+        stub = bin_dir / "grok"
+        stub.write_text("#!/bin/sh\nexit 0\n")
+        stub.chmod(0o755)
+        r = subprocess.run([sys.executable, str(ROUTE), "menu"], env=self.env, text=True, capture_output=True)
+        self.assertIn("grok-4.6", [line.split("\t")[0] for line in r.stdout.splitlines()])
+
     def test_unreadable_active_catalog_fails(self):
         self.env["ROUTE_CLAUDE_CATALOG"] = str(self.dir / "missing.json")
         r = self.run_route("menu", "--family", "claude")
