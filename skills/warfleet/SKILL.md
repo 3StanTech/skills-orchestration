@@ -200,7 +200,7 @@ Every unit prompt must end with the exact four-line footer defined in `reference
 - **Never track or report cost in any form** — no dollar totals, no per-family tallies, no token
   counts.
 - Grok's model and effort must be named on the role popup or in `Other`. There is no deferred Grok
-  popup. `grok-4.6` has `xhigh`; `grok-4.5` does not. See `references/muster.md` and
+  popup. `grok-4.7`, `grok-4.7-build-fast` and `grok-4.6` have `xhigh`; `grok-4.5` does not. See `references/muster.md` and
   `../headless/references/engine-grok.md`.
 - There is no stance popup. The Infantry-subagent stance (`supersoldiers` / `vibin` / `chillin`) is the
   one the request names, else the announced Vibin default. The Admiral writes each Infantry

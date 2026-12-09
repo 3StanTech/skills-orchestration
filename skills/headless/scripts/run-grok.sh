@@ -86,7 +86,7 @@ esac
 [ -n "$model" ] || { echo "ERROR: explicit --model is required" >&2; exit 2; }
 
 # Effort is required and validated against THIS model's set: grok-4.6 accepts xhigh,
-# grok-4.5 does not, and the CLI enumerates neither — a bad tier fails only once billed.
+# grok-4.5 does not. The CLI flag is free text, so a bad tier would fail only once billed.
 [ -n "$effort" ] || { echo "ERROR: explicit --effort is required" >&2; exit 2; }
 allowed=$(CATALOG="$here/../data/grok-models.json" M="$model" python3 -c '
 import json, os, sys

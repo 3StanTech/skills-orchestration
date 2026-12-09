@@ -158,8 +158,8 @@ These three calls are the complete muster. Clarifications the Admiral raises lat
 questions.
 
 Grok efforts still differ per model. When compiling a Grok answer, run
-`../headless/scripts/resolve-grok-model.sh` first. `grok-4.7` has the user-selected `medium` route recorded; `grok-4.6` has `xhigh`; `grok-4.5` does not.
-`grok_unknown=<id>` asks the user which efforts to record in the shared `~/.agents/skills/headless/data/grok-models.json`.
+`../headless/scripts/resolve-grok-model.sh` first. `grok-4.7`, `grok-4.7-build-fast` (a faster, pricier separate id) and `grok-4.6` have `xhigh`; `grok-4.5` does not.
+`grok_unknown=<id>` or `grok_effort_drift_<id>` means updating the shared `~/.agents/skills/headless/data/grok-models.json` from `~/.grok/models_cache.json` (ask the user only if the cache lacks the model).
 `grok_resolution=fallback` uses the known set, says so in one line, and never drops Grok.
 
 ## Mechanical normalization — never interpret an answer yourself

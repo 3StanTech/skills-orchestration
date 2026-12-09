@@ -1,31 +1,53 @@
 {
   "_comment": [
-    "Single source of truth for which reasoning efforts each Grok model accepts.",
-    "This CANNOT be probed: `grok --help` declares --reasoning-effort <EFFORT> as free",
-    "text and enumerates nothing, so an unsupported tier only fails at launch — after",
-    "the call is billed. The values below are user-confirmed, not guessed.",
+    "Single source of truth the launch wrapper uses for which reasoning efforts each Grok model accepts.",
+    "Grok's server-sent model list, cached at ~/.grok/models_cache.json (`reasoning_efforts`), is the",
+    "evidence: copy each model's ids from there. `grok --help` still declares --reasoning-effort as free",
+    "text, so an effort missing here is refused before launch rather than failing after the call is billed.",
     "",
-    "`grok models` is the authority on WHICH models exist; this file is the authority",
-    "on what each one accepts. resolve-grok-model.sh merges the two and flags any live",
-    "model missing from here as unknown, so a future release surfaces as a question",
-    "rather than a silent wrong-tier launch.",
+    "`grok models` is the authority on WHICH models exist. resolve-grok-model.sh merges it with this file,",
+    "flags any live model missing here as `grok_unknown`, and flags a model whose cached efforts differ",
+    "from this file as `grok_effort_drift_<id>`, so a new release or a changed effort set surfaces.",
     "",
-    "When a new Grok model ships: add its row here, then update the menu in",
-    "warfleet/references/muster.md. Nothing else needs to change."
+    "When a new Grok model ships or drifts: update its row here from the cache, then update the menu note",
+    "in warfleet/references/muster.md. Nothing else needs to change."
   ],
   "baseline": "grok-4.5",
   "models": {
     "grok-4.7": {
-      "efforts": ["medium"],
-      "confirmed": "2026-09-22"
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "confirmed": "2026-12-09"
+    },
+    "grok-4.7-build-fast": {
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "confirmed": "2026-12-09"
     },
     "grok-4.6": {
-      "efforts": ["low", "medium", "high", "xhigh"],
-      "confirmed": "2026-08-13"
+      "efforts": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "confirmed": "2026-12-09"
     },
     "grok-4.5": {
-      "efforts": ["low", "medium", "high"],
-      "confirmed": "2026-08-13"
+      "efforts": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "confirmed": "2026-12-09"
     }
   }
 }

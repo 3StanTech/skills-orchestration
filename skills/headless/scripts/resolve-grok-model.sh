@@ -18,6 +18,9 @@
 #   grok_available=<id,id,...>         every launchable id, default first
 #   grok_efforts_<id>=<low,medium,...> per-model effort menu, one line per known id
 #   grok_unknown=<id,id,...>           live ids with no effort record (omitted if none)
+#   grok_effort_drift_<id>=catalog:<..>;cache:<..>
+#                                      Grok's cached server efforts differ from the JSON
+#                                      (omitted if none); update the JSON from the cache
 #   grok_baseline=<id>                 the previously-known-good id
 #   grok_resolution=live|fallback      whether the catalog probe succeeded
 #   grok_model=<id>                    DEPRECATED alias for grok_default; kept so
@@ -31,6 +34,7 @@ set -eu
 
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 catalog="$here/../data/grok-models.json"
+models_cache="${GROK_MODELS_CACHE:-$HOME/.grok/models_cache.json}"
 
 usage() {
   echo "usage: resolve-grok-model.sh [--catalog FILE] [--quiet]"
@@ -52,7 +56,7 @@ if command -v grok >/dev/null 2>&1; then
   raw=$(grok models 2>/dev/null || true)
 fi
 
-CATALOG_FILE="$catalog" GROK_RAW="$raw" QUIET="$quiet" python3 <<'PY'
+CATALOG_FILE="$catalog" MODELS_CACHE="$models_cache" GROK_RAW="$raw" QUIET="$quiet" python3 <<'PY'
 import json, os, re, sys
 
 raw = os.environ.get("GROK_RAW", "")
@@ -99,6 +103,20 @@ if default and available and available[0] != default:
 
 unknown = [m for m in available if m not in known]
 
+# Grok caches the server's model list, including each model's effort ids. Report drift only;
+# the JSON stays the launch authority so an offline or missing cache changes nothing.
+drift = {}
+try:
+    with open(os.environ.get("MODELS_CACHE", ""), encoding="utf-8") as fh:
+        cached = json.load(fh).get("models", {})
+    for model in available:
+        info = (cached.get(model) or {}).get("info") or {}
+        ids = [e.get("id") for e in info.get("reasoning_efforts") or [] if e.get("id")]
+        if model in known and ids and sorted(ids) != sorted(known[model]):
+            drift[model] = (known[model], ids)
+except Exception:
+    pass
+
 print(f"grok_default={default}")
 print(f"grok_available={','.join(available)}")
 for model in available:
@@ -106,6 +124,8 @@ for model in available:
         print(f"grok_efforts_{model}={','.join(known[model])}")
 if unknown:
     print(f"grok_unknown={','.join(unknown)}")
+for model, (have, live) in drift.items():
+    print(f"grok_effort_drift_{model}=catalog:{','.join(have)};cache:{','.join(live)}")
 print(f"grok_baseline={baseline}")
 print(f"grok_resolution={resolution}")
 print(f"grok_model={default}")

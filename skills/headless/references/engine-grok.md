@@ -7,9 +7,9 @@ Use Grok as Grok. Preserve its normal system prompt, skills, plugins, tools, con
 
 Require an explicit model and effort on every run, exactly as for a GPT delegation — but never re-ask a tier the user already named in the request. The bar is extraction, not inference: a stated tier ("grok 4.6 xhigh") counts, an implied one ("keep it cheap") does not.
 
-**The effort menu depends on the model.** `grok-4.6` accepts low, medium, high, xhigh; `grok-4.5` accepts low, medium, high and has **no xhigh**. This cannot be probed — the CLI declares its effort flag as free text and enumerates nothing — so an unsupported tier fails only after the call is billed. `grok-models.json` is the authority, and the launch wrapper enforces it.
+**The effort menu depends on the model.** `grok-4.7`, `grok-4.7-build-fast` and `grok-4.6` accept low, medium, high, xhigh; `grok-4.5` accepts low, medium, high and has **no xhigh**. The CLI flag is free text, but Grok caches the server's per-model `reasoning_efforts` in `~/.grok/models_cache.json` (refreshed by `grok models`). `grok-models.json` is the launch authority the wrapper enforces; the resolver reports `grok_effort_drift_<id>` when the cache disagrees, and the fix is to copy the cached ids into the JSON.
 
-The model is **selected explicitly, never defaulted or aliased**. Run `scripts/resolve-grok-model.sh` for discovery and pass the concrete id the user selected; build the model menu from `grok_available` and each effort menu from that model's `grok_efforts_` line. `grok-build-latest` is not a launchable id — the catalog lists only concrete ids, so passing the alias fails at launch, and an unresolved alias also defeats any verbatim authorization comparison. If the resolver reports `grok_unknown=<id>`, an uncharacterized model shipped: ask the user which efforts it accepts, add it to `grok-models.json`, then continue — never guess a tier. If resolution fails entirely, use the known set, say so in one line, and never drop Grok over it.
+The model is **selected explicitly, never defaulted or aliased**. Run `scripts/resolve-grok-model.sh` for discovery and pass the concrete id the user selected; build the model menu from `grok_available` and each effort menu from that model's `grok_efforts_` line. `grok-build-latest` is not a launchable id — the catalog lists only concrete ids, so passing the alias fails at launch, and an unresolved alias also defeats any verbatim authorization comparison. If the resolver reports `grok_unknown=<id>`, an uncharacterized model shipped: add its row to `grok-models.json` from that model's `reasoning_efforts` in `~/.grok/models_cache.json`; only if the cache lacks it, ask the user — never guess a tier. If resolution fails entirely, use the known set, say so in one line, and never drop Grok over it.
 
 Use a fresh UUID for unrelated work. Resume only a session created for the current task. The wrapper injects `--no-memory`, including on resume; callers do not pass it. Do not disable subagents by default. In WarFleet, pass the Admiral-approved total descendant budget in the prompt; Grok may stop below it but must not exceed it.
 
@@ -60,7 +60,8 @@ Add a row when a probe settles something; correct it when reality changes (probe
 | Video (`image_to_video`, `reference_to_video`) | ⚠️ unverified | Described in the same `imagine` skill, which itself warns the tools may not exist. Verify before promising it. |
 | Network in every sandbox lane (macOS) | ✅ confirmed | Lane section above; keychain still blocked (push stays with the dispatcher). |
 | `grok-build-latest` as a model id | ❌ not launchable | `grok models` lists only concrete ids; the string appears only as `fork_secondary_model = "grok-build"` in `~/.grok/config.toml`. Resolve, never alias. |
-| Per-model effort sets | ✅ confirmed per model | Not probeable — the CLI enumerates nothing. Authority: `grok-models.json`. |
+| Per-model effort sets | ✅ readable 2026-12-09 (CLI 1.0.106) | `~/.grok/models_cache.json` → `models.<id>.info.reasoning_efforts` (server-sent, refreshed by `grok models`). Launch authority: `grok-models.json`; the resolver flags drift. |
+| `grok-4.7-build-fast` | ✅ listed 2026-12-09 | Separate model id, not a speed flag ("Fast variant. 2x the price."). Same effort set as `grok-4.7`. |
 
 ## Prompt and output contract
 
