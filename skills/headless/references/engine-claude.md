@@ -10,7 +10,7 @@ Use Claude through Claude Code's normal CLI. Preserve project context, Claude sk
   --model <full-id> --effort <level> --speed <standard|fast> --prompt-file "<scratchpad>/task.md"
 ```
 
-Require model, effort, and speed on every paid call. Never select or inherit them. A clicked WarFleet muster or approved roster is explicit. `~/.agents/skills/headless/data/claude-models.json` is the only authority on which models, efforts and fast mode the wrapper accepts; an unrecorded model is recorded at plan time after asking the user, never by editing the wrapper.
+Require model and effort on every paid call; never select or inherit them. Pass `--speed` explicitly: standard unless the owner says fast, never asked or inherited. A clicked WarFleet muster or approved roster is explicit. `~/.agents/skills/headless/data/claude-models.json` is the only authority on which models, efforts and fast mode the wrapper accepts; an unrecorded model is recorded at plan time after asking the user, never by editing the wrapper.
 
 Fast mode applies per session with `--settings '{"fastMode":true}'`; the wrapper passes `false` for standard so a global preference cannot leak into the run. It preserves model quality while increasing speed and billed usage, and is offered only where the catalog records `fast: true`.
 

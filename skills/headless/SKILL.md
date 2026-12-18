@@ -31,7 +31,8 @@ needs (network, browser, writes outside the workspace) is in
 
 ## 2. Get an explicit tier
 
-- Model and effort are both required, plus speed for Claude. **Words-as-ask:** a tier the
+- Model and effort are both required; speed is standard unless the owner says fast (still
+  pass `--speed` explicitly). **Words-as-ask:** a tier the
   user already named is the answer; ask only for a missing half, in one question round.
   Extraction, not inference.
 - **Every launch asks** unless the owner named the tier in the request or approved a plan roster

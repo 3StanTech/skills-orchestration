@@ -26,7 +26,7 @@ and the outcome log; it never picks a tier.
 3. The **audit effort-bump tier** (work-audit Phase 6, when it applies): the fixer's model one effort
    level up, a standing owner authorization (§4). Pass it as `--named`; the owner gets the one-line
    notice, not a question.
-4. Otherwise **ask the owner** for model + effort (and speed for Claude).
+4. Otherwise **ask the owner** for model + effort. Speed is standard unless the owner says fast; never ask for it.
 
 ```sh
 route.py resolve --task-type <t> --host <host> [--named M:E[:S]] [--roster M:E[:S]]
