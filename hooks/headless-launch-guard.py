@@ -26,7 +26,7 @@ import sys
 WRAPPERS = "~/.agents/skills/headless/scripts/run-{engine}.sh"
 MANAGEMENT = {
     "codex": {"login", "logout", "debug", "mcp", "app-server", "features", "help", "completion",
-              "--help", "-h", "--version", "-V", "version", "doctor"},
+              "--help", "-h", "--version", "-V", "version", "doctor", "archive", "unarchive"},
     "grok": {"models", "login", "logout", "sessions", "inspect", "doctor", "version", "v", "update",
              "mcp", "memory", "export", "trace", "worktree", "completions", "plugin", "setup", "leader",
              "help", "du", "usage", "--help", "-h", "--version", "-V"},

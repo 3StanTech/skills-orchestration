@@ -42,6 +42,7 @@ class Allows(unittest.TestCase):
             "sh ~/.agents/skills/headless/scripts/run-grok.sh --model grok-4.7 --effort medium --lane A --prompt x",
             "cat t.md | ~/.agents/skills/headless/scripts/run-claude.sh --cwd . --model claude-sonnet-5 --effort high --speed standard --lane A",
             "codex debug models --bundled", "codex --version", "codex login status", "grok models",
+            "codex archive 01a28972-80c2-7252-b994-b75f315f72e2", "codex unarchive 01a28972",
             "grok --help", "claude --version", "claude mcp list", "claude plugin list",
             'rg "codex exec|spawn" file', 'grep -n "claude -p" notes.md', "echo 'grok -p x'",
             "for f in ~/.claude/skills/*; do wc -l \"$f\"; done", "echo $HOME/.claude",
