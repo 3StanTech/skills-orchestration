@@ -4,7 +4,7 @@
 approves a plan roster that names one, or work-audit Phase 6's effort bump applies (a standing owner
 authorization: §2 item 3, §4). Nothing else pre-sets a tier: there is no table, no project
 override and no pre-set escalation tier. Stance is separate: session-only implementation or
-no helpers/subagents means Chillin; Vibin applies only without a stance or delegation constraint. The final
+no agents/subagents means Chillin; Vibin applies only without a stance or delegation constraint. The final
 auditor is always asked (or confirmed) by the owner.
 
 The tool is `python3 ~/.agents/skills/stance/scripts/route.py` (stdlib only, works from any host).
@@ -51,7 +51,7 @@ Never preselect an option or mark one "(Recommended)".
 
 ## 3. Routes per host
 
-A tier whose family is the host's family uses the host's own helper; any other family uses the
+A tier whose family is the host's family uses the host's own subagent; any other family uses the
 headless wrapper.
 
 | Host (`--host`) | Same-family `native` route | Everything else |
@@ -66,7 +66,7 @@ older model (Opus 4.8, Sonnet 5, Fable 5), holding back a just-released model, f
 inherit the session's speed), reproducing or comparing a past run, and WarFleet units.
 
 **Alias check.** In Claude Code the subagent tool only takes family aliases, so
-`claude-models.json` records what each alias resolves to. After the run, verify the helper's
+`claude-models.json` records what each alias resolves to. After the run, verify the subagent's
 transcript: `route.py check-model --transcript <subagent jsonl> --expect <model id>` → `ok`,
 `mismatch:<observed>` (the alias moved: update `aliases`) or `n/a` (no transcript found).
 
@@ -79,7 +79,7 @@ transcript: `route.py check-model --transcript <subagent jsonl> --expect <model 
 | Acceptance fails the dispatcher's re-run (1st) | same owner repairs, given the failing command and its output | yes |
 | Acceptance fails again (2nd) | **ask the owner** for the escalation tier (menu from `route.py menu`; any family), then launch it fresh with the packet and both failure outputs | — |
 | Escalated attempt fails | mark the task `blocked` and report | — |
-| Audit re-check 1 leaves items (work-audit Phase 6) | when Phase 6's bump applies, the fixer repairs one effort level up, same model, once; a session fixer uses one same-model helper. A coverage gap alone reruns the engine; a fixer at the model's top effort asks the owner (Phase 6) | no |
+| Audit re-check 1 leaves items (work-audit Phase 6) | when Phase 6's bump applies, the fixer repairs one effort level up, same model, once; a session fixer uses one same-model agent or subagent. A coverage gap alone reruns the engine; a fixer at the model's top effort asks the owner (Phase 6) | no |
 
 Only `acceptance` failures (see `returned_by` in §5) move a task down this ladder. Seam, review and
 dispatcher-check returns go back to the owner as ordinary repairs and never trigger escalation.
@@ -131,7 +131,7 @@ cost fields. `--host` must be one of the `resolve` hosts (`claude, codex, grok, 
 the second acceptance failure).
 - `repairs_of` — set on a row that exists only to repair another task (`--repairs-of <task>`).
   Repair rows are counted as `repair_rows` and left out of first-pass statistics.
-  When the dispatcher repairs a helper's task itself, log one row such as `--task T1-dispatch
+  When the dispatcher repairs an agent's task itself, log one row such as `--task T1-dispatch
   --route dispatcher --repairs-of T1 --repaired-by dispatcher`, with `--note` citing the evidence
   (and "unrecorded" for a model or effort the record does not state).
 

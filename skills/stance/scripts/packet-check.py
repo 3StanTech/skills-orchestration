@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a helper context packet before launch (stdlib only, any host).
+"""Check an agent context packet before launch (stdlib only, any host).
 
   packet-check.py <packet.md>
 

@@ -1,9 +1,9 @@
 # Context packet — <task id / step>
 
-Give this to one helper. Keep it under a screen; link, don't paste, anything long. Check it before
+Give this to one agent. Keep it under a screen; link, don't paste, anything long. Check it before
 launch: `python3 ~/.agents/skills/stance/scripts/packet-check.py <this file>`.
 
-**Goal:** <one sentence: the outcome this helper delivers>
+**Goal:** <one sentence: the outcome this agent delivers>
 
 **Task type:** <plan | mechanical | standard | hard | review | network>
 
@@ -14,7 +14,7 @@ launch: `python3 ~/.agents/skills/stance/scripts/packet-check.py <this file>`.
 Read-only review (task type `review`): the single bullet `none (read-only)`; acceptance may then be
 `report: findings list in the Report format`.
 
-**Do not touch:** <files other helpers own, generated files, secrets, `.env`>
+**Do not touch:** <files other agents own, generated files, secrets, `.env`>
 
 **Contracts and interfaces you must respect:**
 - <function signatures, data shapes, routes, tokens, API contracts this task touches — with paths>

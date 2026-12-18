@@ -367,9 +367,13 @@ def validate_muster(
     if not isinstance(muster, dict):
         fail("manifest must contain the canonical muster object")
     raw = muster.get("raw_answers")
+    stance = muster.get("infantry_subagents")
+    defaulted = (isinstance(stance, dict) and stance.get("source") == "defaulted"
+                 and stance.get("stance") == "vibin" and stance.get("raw") == "Vibin")
     if not isinstance(raw, dict) or any(
-        not isinstance(raw.get(key), str) or not raw[key]
+        not isinstance(raw.get(key), str) or not raw[key].strip()
         for key in ("fleet_admiral", "general", "infantry", "infantry_subagents")
+        if not (key == "infantry_subagents" and defaulted and key in raw and raw[key] is None)
     ):
         fail("muster must preserve all four non-empty raw answers")
 
@@ -396,9 +400,9 @@ def validate_muster(
 
     subagents = muster.get("infantry_subagents")
     if not isinstance(subagents, dict) or subagents.get("stance") not in {
-        "supersoldiers", "vibin", "chillin",
+        "tweakin", "supersoldiers", "vibin", "chillin",
     }:
-        fail("muster infantry_subagents.stance must be supersoldiers, vibin, or chillin")
+        fail("muster infantry_subagents.stance must be tweakin, vibin, or chillin")
 
     allocation = muster.get("allocation")
     if not isinstance(allocation, dict) or allocation.get("mode") not in {"task_fit", "fixed"}:

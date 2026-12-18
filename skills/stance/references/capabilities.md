@@ -42,9 +42,9 @@ any instruction to a Claude unit. A real audit run used this and ended with a ve
 **Lane C for browser work is the worst of both:** it gives up the containment that was the reason
 to pick Codex/Grok and still yields a worse browser than the dispatcher's.
 
-## 3. Browser work: the dispatcher drives, a helper judges
+## 3. Browser work: the dispatcher drives, an agent judges
 
-No helper is ever assigned a browser. A browser cannot start inside a sandbox: `chrome-devtools`
+No agent is ever assigned a browser. A browser cannot start inside a sandbox: `chrome-devtools`
 MCP is configured for Codex and Grok, but in lanes A/B the process dies on spawn. A real Grok unit
 reported Playwright, Chrome for Testing, headless_shell and system Chrome all `SIGSEGV` with
 Crashpad "Operation not permitted" and lost 46 checks.
@@ -52,22 +52,22 @@ Crashpad "Operation not permitted" and lost 46 checks.
 | Step | Who | What |
 |---|---|---|
 | Capture | the dispatcher (the session) | navigate, resize per breakpoint, screenshot, read page/console/network, measure hard numbers with JavaScript; write artifacts to disk |
-| Assess | the assigned helper | reads the artifacts: Claude `Read`s PNGs, Codex `-i/--image`, Grok `--prompt-json` image blocks |
+| Assess | the assigned agent | reads the artifacts: Claude `Read`s PNGs, Codex `-i/--image`, Grok `--prompt-json` image blocks |
 
 - The dispatcher may finish a browser task alone only when every acceptance criterion is objective
   ("zero console errors", "no horizontal overflow at 320px", "tap targets ≥44×44"). Taste goes to a
-  helper with the artifacts.
+  agent with the artifacts.
 - Never report a visual check as passing from a screenshot you did not measure.
 - Serialize browser-driving work; other non-browser tasks may run in parallel.
 
 ## 4. Smoke tests and fallbacks — fail in the first thirty seconds
 
-A helper whose tooling cannot work must find out before doing the work. In a real run a unit
+An agent whose tooling cannot work must find out before doing the work. In a real run a unit
 completed a whole HTTP-layer audit and only then reported the browser had never worked: 46 checks
 lost, a remediation round burned, no chance to reassign inside the wave.
 
 - **Smoke test.** Any task needing network (or another ⚠️ capability) opens its packet with one
-  probe, e.g. `curl -sS -o /dev/null -w '%{http_code}' <one target URL>`. On failure the helper
+  probe, e.g. `curl -sS -o /dev/null -w '%{http_code}' <one target URL>`. On failure the agent
   stops with `STATUS: blocked` and `NOTES: capability probe failed at start — no task work
   attempted.` — never a degraded version of the task.
 - **Fallback.** The same task names a pre-approved fallback tier/route (named by the owner or in
@@ -94,10 +94,10 @@ confirmed-capability table, not into a prompt.
 
 ## 7. Host notes
 
-| Host | `native` helper route | Launch guard | Notes |
+| Host | `native` subagent route | Launch guard | Notes |
 |---|---|---|---|
 | Claude Code | subagent tool with alias + effort (`routes.md`) | `~/.claude/settings.json` PreToolUse | browser pane is the dispatcher's |
-| Codex | native agents for GPT tiers only | `~/.codex/hooks.json` PreToolUse | lanes A/B have no network |
+| Codex | native subagents for GPT tiers only | `~/.codex/hooks.json` PreToolUse | lanes A/B have no network |
 | Grok | native subagents for Grok tiers only | `~/.grok/hooks/headless-launch-guard.json` | set inactive in `families.json` without a subscription |
 | Hermes | none, headless wrappers only | Hermes' `config.yaml` (in its home folder) `hooks.pre_tool_call` (matcher `terminal`); needs the owner's one-time allowlist consent | create-plan guard not registered (no prompt-submit equivalent) |
 | Pi / other | none, headless wrappers only | none known; wrappers still refuse missing tiers and unapproved lane C | verify Pi's skill folder when installed (re-run each bundle's `install.sh`) |

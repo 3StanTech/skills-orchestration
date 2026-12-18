@@ -5,9 +5,9 @@ description: >-
   explicit model, effort, speed, permission lane and resumable session, and relay
   its report. Trigger: /headless, "implement using <GPT or Grok tier>", "have
   codex/gpt/grok do this", "ask grok", "headless claude", a plan Orchestration row
-  whose Route is headless, or any WarFleet unit launch. Use for GPT/Grok helpers,
-  work that must be resumable after the session, or fast-mode Claude helpers. Not
-  for ordinary Claude helpers (in-session subagents; see stance).
+  whose Route is headless, or any WarFleet unit launch. Use for GPT/Grok agents,
+  work that must be resumable after the session, or fast-mode Claude agents. Not
+  for ordinary Claude subagents (see stance).
 ---
 
 # Headless
@@ -56,8 +56,8 @@ needs (network, browser, writes outside the workspace) is in
 
 ### Claude Code specifics
 
-- Headless workers are for GPT/Grok, resumable work, or fast-mode helpers; ordinary Claude
-  helpers are in-session subagents (`stance`).
+- Headless workers are for GPT/Grok, resumable work, or fast-mode agents; ordinary Claude
+  assignments use in-session subagents (`stance`).
 - Tier menus come from the catalogs (`route.py menu`, `data/claude-models.json`,
   `data/grok-models.json` via `scripts/resolve-grok-model.sh`, `codex debug models --bundled`),
   never from memory.
@@ -79,7 +79,7 @@ needs (network, browser, writes outside the workspace) is in
   into the run's settings; the wrapper's `fastMode` still follows `--speed`.
 - Claude lanes A/B: pass the plan's **Allowed checks** with `--allow-tools "<rule>,<rule>"`
   (permission rules such as `Bash(npx vitest run:*)`, forwarded as `--allowedTools`), so a
-  helper runs its own checks in any project without a per-project allow list.
+  agent runs its own checks in any project without a per-project allow list.
 - WarFleet units also pass `--auth <auth file> --task-id <id>`; the wrapper refuses any tier
   that differs from the approved entry.
 - `~/.agents/hooks/headless-launch-guard.py` blocks raw `codex exec`, `grok` and
@@ -91,8 +91,8 @@ needs (network, browser, writes outside the workspace) is in
 ## 4. Host view
 
 - **From Claude Code:** all three engines run through these wrappers.
-- **From Codex:** GPT helpers may use Codex's native agents instead; Grok and Claude run here.
-- **From Grok:** Grok helpers may use Grok's native subagents; GPT and Claude run here.
+- **From Codex:** GPT assignments may use Codex's native subagents instead; Grok and Claude run here.
+- **From Grok:** Grok assignments may use Grok's native subagents; GPT and Claude run here.
 - **From Hermes, Pi or any other host:** all three engines run through these wrappers.
 
 ## 5. Report

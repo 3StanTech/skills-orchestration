@@ -261,6 +261,41 @@ class FailDoNotGuessTests(unittest.TestCase):
         self.assertEqual(data["infantry_subagents"]["stance"], "vibin")
         self.assertEqual(data["raw_answers"]["infantry_subagents"], "Vibin")
 
+    def test_stance_aliases_keep_instructions(self):
+        for name in ("TWEAKIN", "Super Soldier", "super-soldiers", "Supersoldiers / Tweakin", "Supersoldiers and Tweakin"):
+            raw = name + " - retain scope"
+            value = parse_muster.parse_infantry_subagents(raw)
+            self.assertEqual(value, {"stance": "tweakin", "raw": raw, "instructions": "retain scope"})
+        value = parse_muster.parse_infantry_subagents("Vibin - leave status labelled Vibin")
+        self.assertEqual(value["instructions"], "leave status labelled Vibin")
+        with self.assertRaises(MusterError):
+            parse_muster.parse_infantry_subagents("Tweakin and Chillin")
+
+    def test_only_consume_the_stance_expression(self):
+        for names in ("Supersoldiers (Tweakin)", "Tweakin (Super Soldier)",
+                      "Super-soldier (Tweakin / Super Soldiers)", "(Tweakin) & Supersoldiers",
+                      "Tweakin/Supersoldiers/Tweakin", "Super Soldier Tweakin",
+                      "Tweakin or Super-Soldiers", "Tweakin and/or Supersoldiers"):
+            raw = names + ": Retain scope, please!"
+            with self.subTest(raw=raw):
+                self.assertEqual(parse_muster.parse_infantry_subagents(raw),
+                                 {"stance": "tweakin", "raw": raw, "instructions": "Retain scope, please!"})
+        for raw, expected in (
+            ("please use Vibin - keep notes", "please use - keep notes"),
+            ("Tweakin (label as Tweakin)", "(label as Tweakin)"),
+            ("Tweakin (Super Soldier - retain scope", "(Super Soldier - retain scope"),
+            ("Tweakin - do not rename Tweakin.", "do not rename Tweakin."),
+            ("Supersoldiers (Tweakin) - retain scope", "retain scope"),
+        ):
+            with self.subTest(raw=raw):
+                self.assertEqual(parse_muster.parse_infantry_subagents(raw)["instructions"], expected)
+
+    def test_ambiguous_or_negated_stance_fails(self):
+        for raw in ("", "  ", "Tweakin (Chillin)", "Super Soldier / Vibin",
+                    "not Tweakin", "do not use Super-soldiers", "no (Vibin)"):
+            with self.subTest(raw=raw), self.assertRaises(MusterError):
+                parse_muster.parse_infantry_subagents(raw)
+
     def test_missing_stance_defaults_to_vibin_and_records_source(self) -> None:
         data = compile_ok("Opus 5 High", "GPT 5.6 Sol High", "Grok 4.5 high")
         self.assertEqual(data["infantry_subagents"]["stance"], "vibin")

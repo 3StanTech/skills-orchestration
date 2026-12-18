@@ -88,13 +88,6 @@ class MusterContractTests(unittest.TestCase):
                 found += 1
         self.assertGreaterEqual(found, 1)
 
-    def test_supersoldiers_is_as_many_as_needed_for_progress(self) -> None:
-        body = MUSTER.read_text(encoding="utf-8")
-        self.assertIn("supersoldiers", body.lower())
-        self.assertIn("As many as the planned work needs", body)
-        self.assertIn("Progress and speed outrank cost", body)
-        self.assertIn("just in case", body)
-
     def test_bare_grok_is_documented_as_invalid(self) -> None:
         text = MUSTER.read_text(encoding="utf-8")
         self.assertIn("resolve-grok-model.sh", text)

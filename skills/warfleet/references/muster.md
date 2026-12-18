@@ -33,7 +33,7 @@ Loaded at the very start of a run, before anything is read or analysed.
 Prose counts too: *"warfleet this with Opus 5.5 high as admiral, Grok 4.6 xhigh infantry, vibin"*
 answers popups 1 and 3 plus the stance. Any unnamed roster role still gets its popup.
 
-**Implementation-performance language selects `supersoldiers` only inside a WarFleet run
+**Implementation-performance language selects `tweakin` only inside a WarFleet run
 (user-set, 2026-08-20; corrected the same day).** Outside `/warfleet`, those phrases mean "spawn as
 many subagents as needed of the named model+effort" and must **not** start Admiral/General popups.
 Inside `/warfleet`, they set the stance only. Explicit stance tokens, not difficulty
@@ -42,12 +42,12 @@ inferences:
 - "use as many [family] subagents as necessary"
 - "as many as needed" / "as many subagents as needed"
 - "as fast as possible without sacrificing quality" / "without sacrificing output quality"
-- Canonical shorthand: *implement using grok 4.5 high supersoldiers* (any named Infantry tier +
-  `supersoldiers`)
+- Canonical shorthand: *implement using grok 4.5 high tweakin* (any named Infantry tier +
+  `tweakin`)
 
 **This is extraction, not interpretation — and that distinction is what keeps it compatible with the
 dispatcher's "never read the goal" rule.** You are pulling out explicit tier tokens (a model name, an
-effort word, a percentage, or the word `fast`) and explicit stance words (`Supersoldiers`, `Vibin`,
+effort word, a percentage, or the word `fast`) and explicit stance words (`Tweakin`, `Vibin`,
 `Chillin`, plus the performance-language aliases above). You are
 **not** inferring intent, difficulty, or which model would suit the task. If a request merely
 *implies* a tier — "use something cheap", "this is hard, go big" — that is **not** an answer: show
@@ -124,7 +124,9 @@ version. `resolve-grok-model.sh` provides discovery only, never authorization.
 
 ### Stance — stated or announced default
 
-If words-as-ask named `Supersoldiers`, `Vibin`, or `Chillin`, preserve it. Otherwise
+Before defaulting, count supersoldiers (also singular, spaced or hyphenated) as explicit Tweakin. Preserve raw input in --infantry-subagents, display only Tweakin.
+
+If words-as-ask named `Tweakin`, `Vibin`, or `Chillin`, preserve it. Otherwise
 announce exactly: **“No stance was specified, so I’ll use Vibin.”** Do not show a
 stance popup. Record `source: stated|defaulted`. The stance binds optional allocation
 across the run, including internal Infantry subagents; it does not alter required roles.
@@ -140,14 +142,14 @@ target; a unit may use zero.
 **Efficiency binds every stance**, but the trade-off is not the same:
 
 - `vibin` / `chillin` — smallest token-cost that still wins on quality and speed.
-- `supersoldiers` — **as many as needed.** Progress and speed outrank cost. Plan the task first, then
-  set the cap to every helper that materially moves the work forward. No "stay moderate" bias. Still
-  no wasted helpers and no "just in case" padding — efficiency here means "don't spawn what does not
+- `tweakin` — **as many as needed.** Progress and speed outrank cost. Plan the task first, then
+  set the cap to every subagent that materially moves the work forward. No "stay moderate" bias. Still
+  no wasted subagents and no "just in case" padding — efficiency here means "don't spawn what does not
   help," not "keep the number small."
 
 | Stance | How the Admiral sets `max_total` |
 |---|---|
-| `supersoldiers` | As many as the planned work needs for progress and speed. Cost is secondary. The rationale names those helpers. A simple task may still be `0`. |
+| `tweakin` | As many as the planned work needs for progress and speed. Cost is secondary. The rationale names those subagents. A simple task may still be `0`. |
 | `vibin` | Selective useful concurrency; no fixed count or mandatory reviewer |
 | `chillin` | Minimum optional allocation; required independent checks remain |
 

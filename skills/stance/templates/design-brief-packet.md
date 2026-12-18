@@ -18,7 +18,7 @@ end only at LF, CRLF or CR):
   included), so indent a quoted example of either line (in an ordinary packet only an unindented design
   Brief kind line is read: anywhere but right after the title, it fails).
 
-**Goal:** <one sentence: the outcome this helper delivers>
+**Goal:** <one sentence: the outcome this agent delivers>
 
 **Task type:** <plan | mechanical | standard | hard | review | network>
 
@@ -29,7 +29,7 @@ end only at LF, CRLF or CR):
 Read-only review (task type `review`): the single bullet `none (read-only)`; acceptance may then be
 `report: findings list in the Report format`.
 
-**Do not touch:** <files other helpers own, the shared kit unless listed above, generated files, secrets, `.env`>
+**Do not touch:** <files other agents own, the shared kit unless listed above, generated files, secrets, `.env`>
 
 **Contracts and interfaces you must respect:**
 - <shared tokens, base styles, image catalogue, mock contract — with paths>

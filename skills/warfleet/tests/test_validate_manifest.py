@@ -122,6 +122,23 @@ class ValidatorHarness(unittest.TestCase):
 
 
 class HappyPathTests(ValidatorHarness):
+    def test_only_defaulted_vibin_can_have_a_null_stance_answer(self):
+        data = manifest()
+        data["muster"]["raw_answers"]["infantry_subagents"] = None
+        self.check_fails(data, "raw answers")
+        stance = data["muster"]["infantry_subagents"]
+        stance["source"] = "defaulted"
+        self.check(data)
+        stance["stance"] = "tweakin"
+        self.check_fails(data, "raw answers")
+
+    def test_new_and_saved_stance(self):
+        for name in ("tweakin", "supersoldiers"):
+            data = manifest()
+            data["muster"]["infantry_subagents"] = {"stance": name, "raw": name}
+            data["muster"]["raw_answers"]["infantry_subagents"] = name
+            self.check(data)
+
     def test_a_well_formed_manifest_validates(self) -> None:
         self.check(manifest(task("t1", 1), task("t2", 2, dependencies=["t1"])))
 

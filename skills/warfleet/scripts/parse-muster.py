@@ -280,7 +280,7 @@ def parse_entry(text: str, role: str, aliases, grok_model: str,
 
 
 STANCE_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"\bsuper[\s-]*soldiers?\b", re.I), "supersoldiers"),
+    (re.compile(r"\b(?:tweakin|super[\s-]*soldiers?)\b", re.I), "tweakin"),
     (re.compile(r"\bvibin\b", re.I), "vibin"),
     (re.compile(r"\bchillin\b", re.I), "chillin"),
 )
@@ -290,12 +290,24 @@ def parse_infantry_subagents(raw: str) -> dict[str, Any]:
     text = re.sub(r"\s*\(recommended\)\s*", " ", raw, flags=re.I).strip()
     if not text:
         fail("infantry_subagents: stance is required")
-    hits = [(match, stance) for pattern, stance in STANCE_PATTERNS if (match := pattern.search(text))]
+    hits = [(pattern, stance) for pattern, stance in STANCE_PATTERNS if pattern.search(text)]
     if len(hits) != 1:
-        fail("infantry_subagents: expected exactly one of supersoldiers, vibin, chillin")
-    match, stance = hits[0]
-    residual = (text[:match.start()] + " " + text[match.end():]).strip(" -:/=,")
-    residual = re.sub(r"\s+", " ", residual)
+        fail("infantry_subagents: expected exactly one of tweakin, vibin, chillin")
+    pattern, stance = hits[0]
+    # A group belongs to the stance only if its entire contents are aliases.
+    # Stop at the first instruction, even if it mentions the same name again.
+    separator = r"[\s,/:&=+-]*(?:(?:and/or|and|or)\b[\s,/:&=+-]*)?"
+    name = pattern.pattern
+    group = rf"\(\s*{name}(?:{separator}{name})*\s*\)"
+    token = rf"(?:{group}|{name})"
+    expression = re.search(rf"{token}(?:{separator}{token})*", text, re.I)
+    left = text[:expression.start()].rstrip()
+    right = text[expression.end():].lstrip()
+    if re.search(r"\b(?:no|not|never|without|don['’]t)(?:\s+use)?\s*\(?$", left, re.I):
+        fail("infantry_subagents: state an affirmative stance")
+    if not left:
+        right = right.lstrip(" -:/=,")
+    residual = " ".join(part for part in (left, right) if part)
     entry: dict[str, Any] = {"stance": stance, "raw": raw}
     if residual:
         entry["instructions"] = residual
@@ -355,9 +367,9 @@ def compile_muster(admiral: str, general: str, infantry: str, grok_model: str,
             "infantry": infantry_instructions,
         },
     }
-    stance_raw = infantry_subagents or "Vibin"
+    stance_raw = "Vibin" if infantry_subagents is None else infantry_subagents
     stance = parse_infantry_subagents(stance_raw)
-    stance["source"] = "stated" if infantry_subagents else "defaulted"
+    stance["source"] = "stated" if infantry_subagents is not None else "defaulted"
     raw_answers["infantry_subagents"] = infantry_subagents
     compiled["infantry_subagents"] = stance
     return compiled

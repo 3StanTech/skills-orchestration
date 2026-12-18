@@ -34,8 +34,8 @@ before any approved mutation. The platform's Plan Mode write boundary remains in
    or act on it. Any pre-analysis is a violation — the Admiral does the thinking, at the Admiral's
    tier, and must not be primed by yours. The only allowed read of that text is **words-as-ask**:
    extract explicit tier tokens (a model name, an effort word, a percentage) and explicit
-   Infantry-subagent stance words (`Supersoldiers`, `Vibin`, `Chillin`) so those popups can be
-   skipped. Extraction, not inference. An implied tier ("keep it cheap") is not an answer.
+   Infantry-subagent stance words (`Tweakin`, `Vibin`, `Chillin`) so those popups can be
+   skipped. Treat legacy supersoldiers (including singular, spaced or hyphenated variants) as explicit Tweakin. Pass the raw stance to the compiler. Extraction, not inference. An implied tier ("keep it cheap") is not an answer.
 3. Immediately read `references/muster.md` and start its clickable muster. Always show the remaining
    popups. If Plan Mode is already active, stay in it while the Admiral plans; do not create a
    dispatcher-authored plan or require a second planning detour. Plan approval is never skipped,
@@ -141,7 +141,7 @@ without substituting a family or altering the approved identity.
    Admiral's plan through the existing approval surface; do not require a dispatcher-authored plan
    or an extra mode flip. After explicit approval, make the single required transition before
    mutations.
-3. If the request names `Supersoldiers`, `Vibin`, or `Chillin`, record it. Otherwise
+3. If the request names `Tweakin`, `Vibin`, or `Chillin`, record it. Otherwise
    announce “No stance was specified, so I’ll use Vibin.” Do not show a stance popup.
 4. Compile the answers mechanically, including `--infantry-subagents`. Preserve the canonical roster
    and the raw answers. A bare `Grok` with no version or effort is `INVALID` — show the line and
@@ -173,7 +173,7 @@ without substituting a family or altering the approved identity.
   and acceptance evidence instead of transcripts.
 - Commission the General only when the first blocker or wave gate requires it.
 - For every Infantry task, the Admiral sets `subagents.max_total` after breaking that task down.
-  `supersoldiers` is as many as needed for progress and speed (cost secondary; no wasted helpers).
+  `tweakin` is as many as needed for progress and speed (cost secondary; no wasted subagents).
   `vibin` / `chillin` squeeze. There is no WarFleet-wide numeric ceiling and no hard band per stance.
 - Infantry may use fewer than the approved maximum, including zero. The budget counts every
   descendant subagent across all nesting levels.
@@ -202,10 +202,10 @@ Every unit prompt must end with the exact four-line footer defined in `reference
 - Grok's model and effort must be named on the role popup or in `Other`. There is no deferred Grok
   popup. `grok-4.7`, `grok-4.7-build-fast` and `grok-4.6` have `xhigh`; `grok-4.5` does not. See `references/muster.md` and
   `../headless/references/engine-grok.md`.
-- There is no stance popup. The Infantry-subagent stance (`supersoldiers` / `vibin` / `chillin`) is the
+- There is no stance popup. The Infantry-subagent stance (`tweakin` / `vibin` / `chillin`) is the
   one the request names, else the announced Vibin default. The Admiral writes each Infantry
-  `max_total` **after** breaking down that task. `supersoldiers` is **as many as needed** for
-  progress and speed (cost is secondary); efficiency still forbids wasted helpers, not a small
+  `max_total` **after** breaking down that task. `tweakin` is **as many as needed** for
+  progress and speed (cost is secondary); efficiency still forbids wasted agents, not a small
   number. `vibin` / `chillin` still squeeze. Internal Infantry subagents only; squads are separate.
 - **Never ask a question the user already answered.** A tier named in the request is that
   question's answer; extraction, not inference. See `references/muster.md`.

@@ -14,7 +14,8 @@ The dispatcher copies the approved manifest. It does not re-plan it.
 - Objective and success criteria.
 - **Task roster** — per task: `id`; a **self-contained instruction** executable with zero outside
   context (absolute paths, exact acceptance criteria); unit assignment; formation; dependency wave;
-  subagent budget.
+  subagent budget. Follow stance §3 in the roster, updates and handoffs. Show task,
+  parent or manager, model, route and state. Distinguish planned assignments from launches.
 - Known risks and decision points that must return to the user.
 - A verification step for the whole run (build, tests, manual check).
 
@@ -61,11 +62,11 @@ subagent that does not improve the result. Do not report token counts or dollars
 
 | Stance | How the Admiral sets `max_total` |
 |---|---|
-| `supersoldiers` | **As many as needed** for progress and speed. Cost is secondary. Plan the task first, then set `max_total` to every helper that materially moves the work forward. No "stay moderate" bias. No "just in case" padding. Efficiency here means "don't spawn what does not help," not "keep the number small." The rationale must name those helpers. A simple task may still be `0`. |
+| `tweakin` | **As many as needed** for progress and speed. Cost is secondary. Plan the task first, then set `max_total` to every subagent that materially moves the work forward. No "stay moderate" bias. No "just in case" padding. Efficiency here means "don't spawn what does not help," not "keep the number small." The rationale must name those subagents. A simple task may still be `0`. |
 | `vibin` | Fewer, broader assignments when useful concurrency outweighs startup, context, integration, and rereading |
 | `chillin` | One implementation owner first; add help for required independent checks, missing capability, or clear overall efficiency |
 
-- No hard numeric bands. Under `supersoldiers` the stance does not squeeze the number; the task
+- No hard numeric bands. Under `tweakin` the stance does not squeeze the number; the task
   breakdown does, and progress/speed win ties against cost. Under `vibin` / `chillin` the stance
   still squeezes.
 - `max_total` is a **ceiling, not a target.** A unit may use fewer, including zero.
@@ -231,7 +232,7 @@ approval writes the auth file.
 5. Use parallel only for independent tasks in the same wave. Never let two units edit one file in one
    wave.
 6. At every status change, **update the existing row** in `warfleet-log.md`. One row per task, in
-   place. Record `subagents_used/max_total` in NOTES. **Never track or report cost in any form.**
+   place. Keep the roster fields current, marking unknowns explicitly. Record `subagents_used/max_total` in NOTES. **Never track or report cost in any form.**
 7. Store only the final structured output in `warfleet-out-<id>.json`.
 8. At a wave gate, send the General only the task ids, footer blocks, changed-file list, and
    acceptance evidence.

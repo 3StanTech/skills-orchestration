@@ -1,12 +1,12 @@
 # skills-orchestration
 
-How implementation work is split, staffed and verified across agents: stances and helper tiers, headless Claude/Codex/Grok workers, and the WarFleet multi-model workflow. Works with Claude Code, Codex and Grok through the shared `~/.agents/skills` folder.
+How implementation work is split, staffed and verified across agents: stances and agent tiers, headless Claude/Codex/Grok workers, and the WarFleet multi-model workflow. Works with Claude Code, Codex and Grok through the shared `~/.agents/skills` folder.
 
 ## Contents
 
 | Skill | Role |
 | ----- | ---- |
-| `stance` | Supersoldiers / vibin / chillin stances, tier resolution, context packets, verification and outcome logging |
+| `stance` | Tweakin / vibin / chillin stances, tier resolution, context packets, verification and outcome logging |
 | `headless` | Launch a separate Claude Code, Codex or Grok worker with explicit model, effort, speed and lane, and relay its report |
 | `warfleet` | Hierarchical multi-model execution: Admiral plans, General gates waves, Infantry executes |
 
@@ -52,13 +52,13 @@ Merge it into any hooks you already have. Codex (`~/.codex/hooks.json`) and Grok
 
 ### 4. Model choice and family availability
 
-**Every launch asks you for model + effort**, unless you name a tier yourself (`implement using <model-id> <effort> <chillin|vibin|supersoldiers>`) or approve a plan whose roster names one. Nothing pre-sets a tier, with one standing exception you set: when a first audit re-check leaves items and work-audit Phase 6's bump applies, the fixer repairs one effort level up on the same model, once (`routes.md` §4). A coverage gap alone reruns the missing check instead, and a fixer already at the model's top effort asks you. The auditor that reviews finished work is always asked (or confirmed) by you, and so is the escalation tier when a task fails its acceptance twice. Stance is separate: session-only implementation or no helpers/subagents means Chillin; Vibin applies only without a stance or delegation constraint. Menus come from `python3 ~/.agents/skills/stance/scripts/route.py menu` (model IDs and efforts from `skills/headless/data/*.json` and `codex debug models --bundled`), with no option preselected.
+**Every launch asks you for model + effort**, unless you name a tier yourself (`implement using <model-id> <effort> <chillin|vibin|tweakin>`) or approve a plan whose roster names one. Nothing pre-sets a tier, with one standing exception you set: when a first audit re-check leaves items and work-audit Phase 6's bump applies, the fixer repairs one effort level up on the same model, once (`routes.md` §4). A coverage gap alone reruns the missing check instead, and a fixer already at the model's top effort asks you. The auditor that reviews finished work is always asked (or confirmed) by you, and so is the escalation tier when a task fails its acceptance twice. Stance is separate: session-only implementation or no agents/subagents means Chillin; Vibin applies only without a stance or delegation constraint. Menus come from `python3 ~/.agents/skills/stance/scripts/route.py menu` (model IDs and efforts from `skills/headless/data/*.json` and `codex debug models --bundled`), with no option preselected.
 
 `install.sh` created `skills/headless/data/families.json` with every family on. If you have no plan or subscription for a family (GPT or Grok, say), set it to `{"active": false, "reason": "..."}`: it then drops out of the menus, and a plan roster tier on it stops to ask you. A tier you name yourself still runs. Check the file with `python3 ~/.agents/skills/stance/scripts/route.py validate`. Rules: `skills/stance/references/routes.md`.
 
 **Upgrading from the routing table:** an existing `skills/stance/data/routing.json` is ignored and can be deleted; move any family you had marked inactive into `families.json`.
 
-The stances: **chillin** — your session works alone (one same-model helper only for an audit effort bump); **vibin** — up to 3 helpers for independent tasks; **supersoldiers** — one helper per independent task.
+The stances: **chillin** — your session works alone (one same-model agent or subagent only for an audit effort bump); **vibin** — up to 3 agents and subagents combined for independent tasks; **tweakin** — one agent or subagent per independent task.
 
 ### 5. Your policy file
 
