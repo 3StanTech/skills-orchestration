@@ -22,7 +22,7 @@ cross-family review).
 
 ## 1. Read the request
 
-- **Stance:** tweakin, vibin or chillin. "As many subagents as necessary" and "as fast
+- **Stance:** tweakin, vibin or chillin. "As many [family] subagents as necessary" and "as fast
   as possible without sacrificing quality" mean tweakin. "Sole implementer", "only
   this session implements", "no agents", "no helpers" or "no subagents" mean **Chillin**, even without
   a stance name. Apply those constraints before defaults. Only when neither a stance nor
@@ -68,7 +68,8 @@ The session (or planner) always coordinates, integrates, and keeps tasks too sma
 
 ## 3. Route per assignment
 
-Accept “supersoldiers” as an input alias for Tweakin; always display and write `tweakin`.
+Accept “supersoldiers” in any spelling (singular, spaced, hyphenated) as an input alias for
+Tweakin. Display Tweakin; write `tweakin` in stance fields.
 Count agents and subagents together against each limit.
 
 In plans, updates, handoffs and results, identify the task, managing session or parent,
@@ -184,9 +185,13 @@ suggestions never create an endless repair loop.
 
 ## 9. Plan Orchestration section
 
-When the owner names tiers for a plan, or tasks will be delegated, the plan carries a roster: one
-row per task, a Readiness list and one context packet per wave. The format is create-plan's
-`references/orchestration.md`. There is no pre-set escalation: a second acceptance failure asks the
+When the owner names tiers for a plan, or tasks will be delegated, the plan carries one row per
+task: wave, step, task type, model ID, effort, speed, route, source (named / roster), lane, owned
+files, dependencies, allowed checks (headless Claude lane B: the rules passed as `--allow-tools`),
+smoke test, fallback (named or "ask"), delegation budget and reviewer. It also has a **Readiness**
+list (`route.py validate` exits 0, each wave's packet passes `packet-check.py`, wrappers present,
+`claude --version` recorded) and one context packet per wave. With the Workcycle bundle, copy the
+template in create-plan's `references/orchestration.md`. There is no pre-set escalation: a second acceptance failure asks the
 owner. `/implement` runs the roster exactly; an invalid entry is a blocker to ask about, never a
 substitution.
 
