@@ -27,6 +27,7 @@ _spec.loader.exec_module(validate_manifest)
 
 ManifestError = validate_manifest.ManifestError
 GROK_CATALOG = validate_manifest.GROK_CATALOG
+CLAUDE_CATALOG = validate_manifest.CLAUDE_CATALOG
 GROK = "grok-4.6"
 
 CTX = "/private/tmp/warfleet-test/mission-context.md"
@@ -97,7 +98,7 @@ def manifest(*tasks: dict) -> dict:
 
 def args(**overrides) -> argparse.Namespace:
     base = dict(host="codex", roster=None, auth=None, grok_model=GROK, grok_catalog=GROK_CATALOG,
-                gpt_model=[], model=[], supported_effort=[])
+                claude_catalog=CLAUDE_CATALOG, gpt_model=[], model=[], supported_effort=[])
     base.update(overrides)
     return argparse.Namespace(**base)
 
@@ -277,13 +278,45 @@ class IdentityTests(ValidatorHarness):
         data["muster"]["infantry"][0]["model"] = "grok-9.9"
         self.check(data, grok_model="grok-9.9")
 
-    def test_claude_fast_mode_is_opus_only(self) -> None:
-        data = manifest(task("t1", 1, family="claude", model="claude-sonnet-5", effort="high",
-                             speed="fast", executor="claude-cli"))
+    def claude(self, model: str, speed: str = "standard") -> dict:
+        data = manifest(task("t1", 1, family="claude", model=model, effort="high",
+                             speed=speed, executor="claude-cli"))
         data["muster"]["infantry"] = [
-            {"family": "claude", "model": "claude-sonnet-5", "effort": "high", "speed": "fast"}
+            {"family": "claude", "model": model, "effort": "high", "speed": speed}
         ]
-        self.check_fails(data, "fast mode is supported only by Opus")
+        return data
+
+    def test_claude_models_and_fast_mode_follow_the_shared_catalog(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = Path(tmp) / "claude-models.json"
+            catalog.write_text(json.dumps({"models": {
+                "claude-opus-5": {"efforts": ["high"], "fast": True},
+                "claude-new-9": {"efforts": ["high"], "fast": True},
+                "claude-slow-9": {"efforts": ["high"], "fast": False},
+            }}), encoding="utf-8")
+            self.check(self.claude("claude-new-9", "fast"), claude_catalog=catalog)
+            self.check(self.claude("claude-slow-9"), claude_catalog=catalog)
+            self.check_fails(self.claude("claude-slow-9", "fast"),
+                             "fast mode is not supported by claude-slow-9", claude_catalog=catalog)
+            self.check_fails(self.claude("claude-gone-9"), "not in the approved catalog", claude_catalog=catalog)
+            self.check_fails(self.claude("claude-new-9"), "not in the approved catalog",
+                             claude_catalog=Path(tmp) / "missing.json")
+
+    def test_explicit_claude_efforts_beat_the_catalog(self) -> None:
+        data = self.claude("claude-opus-5")
+        for efforts, ok in ((["claude=high"], True), (["claude=low"], False),
+                            (["claude-opus-5=low"], False), (["claude=low", "claude-opus-5=high"], True)):
+            with self.subTest(efforts=efforts):
+                if ok:
+                    self.check(data, supported_effort=efforts)
+                else:
+                    self.check_fails(data, "is not supported by claude-opus-5", supported_effort=efforts)
+
+    def test_the_shipped_catalog_accepts_the_current_claude_models(self) -> None:
+        for model in ("claude-opus-5-6", "claude-sonnet-5-6", "claude-fable-5-2"):
+            self.check(self.claude(model))
+        self.check(self.claude("claude-fable-5-2", "fast"))
+        self.check_fails(self.claude("claude-opus-5-6", "fast"), "not supported by claude-opus-5-6")
 
 
 class SubagentBudgetTests(ValidatorHarness):
