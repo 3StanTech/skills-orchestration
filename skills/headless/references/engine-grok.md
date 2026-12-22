@@ -21,7 +21,7 @@ Choose the least-permissive lane that can complete the task:
   Grok's internal `--sandbox read-only`).
 - B — edit files inside the current workspace: `--lane B` (internal
   `--sandbox workspace`).
-- C — browser processes, installs, or writes outside the workspace: `--lane C`
+- C — installs, or writes outside the workspace: `--lane C`
   (internal `--sandbox off`).
 
 `--lane A|B|C` is the only public lane interface. Never pass Grok's internal
@@ -80,7 +80,7 @@ BLOCKERS: <verbatim error and what you tried, or none>
 NOTES: <one-line anything else the user should know>
 ~~~
 
-Relay Grok's final report and footer verbatim. Do not summarize, correct, substitute another model, or silently reduce capabilities. If Grok reports an authentication failure, show the exact error and ask the user to run grok login; never edit authentication files.
+For a standalone request, relay Grok's final report and footer verbatim; inside orchestration, report as `contract.md` §1 says. Never correct a finding, substitute another model, or silently reduce capabilities. If Grok reports an authentication failure, show the exact error and ask the user to run grok login; never edit authentication files.
 
 ## Wrapper
 

@@ -117,8 +117,8 @@ integration step.
 - **Exact-ID cases route `headless:claude`** (`run-claude.sh` pins the concrete ID): an older
   model (Opus 4.8, Sonnet 5, Fable 5), a just-released model being held back, fast mode
   (subagents inherit the session's speed), reproducing or comparing a past run.
-- **Headless agents:** launch in the background with stdin closed (`< /dev/null`). Pass the plan's
-  allowed checks as `--allow-tools "<rule>,<rule>"` (e.g. `Bash(npx vitest run:*)`); lane B runs
+- **Headless agents:** launch in the background with stdin closed (`< /dev/null`). For Claude only
+  (the GPT and Grok wrappers refuse the option), pass the plan's allowed checks as `--allow-tools "<rule>,<rule>"` (e.g. `Bash(npx vitest run:*)`); it runs
   those plus what the project's `.claude/settings.local.json` allows, else the dispatcher runs
   every check. A Claude agent
   with no session transcript in `~/.claude/projects/<project>/` two minutes after launch has

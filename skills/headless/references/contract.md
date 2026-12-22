@@ -39,13 +39,13 @@ The delegated model's output quality depends **only** on the model + effort chos
 
 ## 2. Lanes
 
-Pick by what the task actually needs, not by what is convenient. The engine reference maps each lane to its sandbox flags.
+Pick by what the task actually needs, not by what is convenient. The engine reference maps each lane to its sandbox flags. Network differs by engine: Grok and Claude have it in lanes A and B, Codex only in C (`~/.agents/skills/stance/references/capabilities.md` §1).
 
 | Lane | When |
 |---|---|
 | **A: Investigate** | Read-only: diagnose, review, explain |
-| **B: Edit** | File changes in the working directory; no network needed |
-| **C: Full** | Needs localhost/network/dev server, installs, writes outside the CWD, or live self-verification |
+| **B: Edit** | File changes in the working directory |
+| **C: Full** | Needs a localhost or dev server, installs, writes outside the CWD, or live self-verification; outbound network on Codex only |
 
 ## 2b. Never delegate `git push`: the sandbox cannot reach the keychain
 
@@ -73,7 +73,7 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 
 ## 3b. Grok model resolution
 
-Owned by `engine-grok.md` (Invocation): the effort menu is per model, `~/.agents/skills/headless/data/grok-models.json` is the only effort table, discovery runs `~/.agents/skills/headless/scripts/resolve-grok-model.sh` (read-only, never an authorization), `grok_unknown=<id>` means ask the user and record it, and an alias such as `grok-build-latest` is never passed.
+Owned by `engine-grok.md` (Invocation): the effort menu is per model, `~/.agents/skills/headless/data/grok-models.json` is the only effort table, discovery runs `~/.agents/skills/headless/scripts/resolve-grok-model.sh` (read-only, never an authorization), `grok_unknown=<id>` means add its row from the efforts Grok caches, and ask the user only when the cache lacks them, and an alias such as `grok-build-latest` is never passed.
 
 ## 4. Building the prompt: lean but self-contained
 
@@ -81,13 +81,13 @@ Owned by `engine-grok.md` (Invocation): the effort menu is per model, `~/.agents
 - Add only what the delegate cannot know: absolute working directory, specific file paths named earlier, and hard constraints (e.g. a repo's "no template brand names" grep rule when touching client sites).
 - **Long or multi-line prompts go via file, not inline** (shell escaping): write the spec to `<scratchpad>/<engine>-task-<slug>.md` and pass it with `--prompt-file`, or by the engine's own file route where that flag does not apply (Grok image prompts: `--prompt-json "$(cat <file>)"`). Short one-liners may stay inline.
 - **Skill bridging:** delegates cannot resolve Claude slash commands. Replace `/impeccable` etc. with "Read and follow the instructions in `~/.agents/skills/<name>/SKILL.md`" (or `~/.claude/skills/<name>/` for Claude-only skills); verify the path exists first; plugin skills live under `~/.claude/plugins/`. Forward the skill's *mode argument* (e.g. "live") as intent, with a note of what it means.
-- **Browser and network routing** (dispatcher drives and the delegate judges, lane by capability, one browser at a time) and the **smoke test** that opens any network- or browser-dependent prompt live in `~/.agents/skills/stance/references/capabilities.md` §1–§4. A standalone headless task with no orchestration around it may use the engine's own browser:
+- **Browser and network routing** (dispatcher drives and the delegate judges, lane by capability, one browser at a time) and the **smoke test** that opens any network- or browser-dependent prompt live in `~/.agents/skills/stance/references/capabilities.md` §1–§4. A delegate never drives a browser, in a standalone task either: capture first, then give it the pictures.
 
-  | Engine | Own browser | Images at prompt time |
-  |---|---|---|
-  | Claude | `--chrome` → `mcp__claude-in-chrome__navigate` / `__computer` / `__read_page` | `Read` the file |
-  | Codex | `chrome-devtools` MCP, **lane C only** (configured globally, no per-call flags); its `node_repl` browser needs the ChatGPT desktop app, see `engine-codex.md` | `-i/--image <FILE>...` |
-  | Grok | `chrome-devtools` MCP, same server, **lane C only** | `--prompt-json` content blocks |
+  | Engine | Images at prompt time |
+  |---|---|
+  | Claude | `Read` the file |
+  | Codex | `-i/--image <FILE>...` |
+  | Grok | `--prompt-json` content blocks |
 
 - **Remote MCP connects asynchronously.** A delegate that needs a connector must reach it via `ToolSearch`, which waits for connecting servers. Never conclude a tool is missing from an early tool listing.
 - End every prompt with:

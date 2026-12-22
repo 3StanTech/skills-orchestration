@@ -48,9 +48,10 @@ needs (network, browser, writes outside the workspace) is in
 - Build menus from `python3 ~/.agents/skills/stance/scripts/route.py menu [--family F]` (the
   tier authorities above, active families only), never from memory. Never mark a tier
   "(Recommended)" and never preselect one.
-- A model missing from its catalog is not a substitution cue. Record it at plan time: ask
-  the user for its efforts (and Claude fast support), add the row to the data file, then
-  continue.
+- A model missing from its catalog is not a substitution cue. Record it at plan time: for Grok,
+  copy its efforts from Grok's own cache (`references/engine-grok.md`); otherwise, or when the
+  cache lacks them, ask the user for its efforts (and Claude fast support). Add the row to the
+  data file, then continue. Recording a model never authorizes launching it.
 - Never drop or substitute a model family; availability is the user's call. `grok models`
   printing "not authenticated" is a known false negative.
 

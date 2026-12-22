@@ -57,7 +57,7 @@ Merge it into any hooks you already have. Codex (`~/.codex/hooks.json`) and Grok
 
 **Upgrading from the routing table:** an existing `skills/stance/data/routing.json` is ignored and can be deleted; move any family you had marked inactive into `families.json`.
 
-The stances: **chillin** — your session works alone (one same-model agent or subagent only for an audit effort bump); **vibin** — up to 3 agents and subagents combined for independent tasks; **tweakin** — one agent or subagent per independent task.
+The stances: **chillin** — your session works alone (one helper at most, for an independent review, a missing capability or an audit effort bump; none when you rule out delegation); **vibin** — up to 3 agents and subagents combined for independent tasks; **tweakin** — one agent or subagent per independent task.
 
 ### 5. Your policy file
 

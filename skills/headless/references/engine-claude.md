@@ -20,7 +20,7 @@ Use normal session persistence. Start a fresh session for unrelated work and res
 
 - A — read, investigate, review, or explain: --permission-mode plan plus denied edit tools.
 - B — edit inside the current workspace: --permission-mode acceptEdits.
-- C — browser use, installs, or writes outside the workspace: --permission-mode bypassPermissions, only after explicit approval.
+- C — installs, or writes outside the workspace: --permission-mode bypassPermissions, only after explicit approval.
 
 Lane C is gated by scripts/run-claude.sh --approve-lane-c yes. Browser work belongs to the dispatcher. The legacy --chrome flag remains available but does not override that ownership rule. Claude permission modes are not an OS sandbox; verify the outer host containment rather than assuming it from a lane name.
 
