@@ -24,7 +24,7 @@ cross-family review).
 
 - **Stance:** tweakin, vibin or chillin. "As many subagents as necessary" and "as fast
   as possible without sacrificing quality" mean tweakin. "Sole implementer", "only
-  this session implements", "no agents" or "no subagents" mean **Chillin**, even without
+  this session implements", "no agents", "no helpers" or "no subagents" mean **Chillin**, even without
   a stance name. Apply those constraints before defaults. Only when neither a stance nor
   a delegation constraint is stated, announce exactly:
   **"No stance was specified, so I'll use Vibin."**
