@@ -1,7 +1,7 @@
 
 # Engine: Grok (headless Grok Build CLI)
 
-Use Grok as Grok. Preserve its normal system prompt, skills, plugins, tools, connectors, image capabilities, and web access. Act as a courier: build the narrowest safe invocation, run it, and relay the final report verbatim.
+Use Grok as Grok. Preserve its normal system prompt, skills, plugins, tools, connectors, image capabilities, and web access. For a standalone request, act as a courier: build the narrowest safe invocation, run it, and relay the final report verbatim. Inside orchestration, report as `contract.md` §1 says.
 
 ## Invocation
 
