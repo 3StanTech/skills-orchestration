@@ -302,6 +302,16 @@ class IdentityTests(ValidatorHarness):
             self.check_fails(self.claude("claude-new-9"), "not in the approved catalog",
                              claude_catalog=Path(tmp) / "missing.json")
 
+    def test_explicit_claude_efforts_beat_the_catalog(self) -> None:
+        data = self.claude("claude-opus-5")
+        for efforts, ok in ((["claude=high"], True), (["claude=low"], False),
+                            (["claude-opus-5=low"], False), (["claude=low", "claude-opus-5=high"], True)):
+            with self.subTest(efforts=efforts):
+                if ok:
+                    self.check(data, supported_effort=efforts)
+                else:
+                    self.check_fails(data, "is not supported by claude-opus-5", supported_effort=efforts)
+
     def test_the_shipped_catalog_accepts_the_current_claude_models(self) -> None:
         for model in ("claude-opus-5-6", "claude-sonnet-5-6", "claude-fable-5-2"):
             self.check(self.claude(model))

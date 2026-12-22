@@ -169,8 +169,9 @@ def model_catalog(args: argparse.Namespace) -> dict[str, set[str]]:
 def effort_catalog(args: argparse.Namespace) -> dict[str, set[str]]:
     catalog = {target: set(efforts) for target, efforts in DEFAULT_EFFORTS.items()}
     catalog.update(load_grok_catalog(args.grok_catalog))
-    catalog.update({name: set(spec.get("efforts", []))
-                    for name, spec in load_claude_catalog(args.claude_catalog).items()})
+    claude = {name: set(spec.get("efforts", []))
+              for name, spec in load_claude_catalog(args.claude_catalog).items()}
+    catalog.update(claude)
     overrides: dict[str, set[str]] = {}
     for item in args.supported_effort:
         try:
@@ -180,6 +181,10 @@ def effort_catalog(args: argparse.Namespace) -> dict[str, set[str]]:
         if not target or effort not in ALL_EFFORTS:
             fail(f"invalid --supported-effort entry: {item}")
         overrides.setdefault(target, set()).add(effort)
+    if "claude" in overrides:
+        # a family-wide restriction beats the per-model rows; a per-model one beats both
+        for name in claude:
+            catalog.pop(name)
     catalog.update(overrides)
     return catalog
 
