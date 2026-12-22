@@ -50,8 +50,8 @@ Use scripts/run-claude.sh to make model, effort, speed, lane, session, Chrome, a
 then prints arguments without launching Claude or displaying private prompt text.
 Use exactly one prompt file or stdin. With `--prompt-file`, stdin is never read, so an
 open caller pipe cannot stall the launch (fixed 2026-10-06); still launch background
-agents with stdin closed. Lane B runs only the shell commands the project's
-`.claude/settings.local.json` allows; brief agents to run one command per call
+agents with stdin closed. Lane B runs only the shell commands the plan's
+allowed checks (`--allow-tools`) and the project's `.claude/settings.local.json` allow; brief agents to run one command per call
 (compound commands are refused). Duplicate options, empty input, missing
 values and ambiguous input are rejected before launch. Stdin transport preserves
 prompt bytes. Temporary prompt buffering stays outside the workspace and is removed

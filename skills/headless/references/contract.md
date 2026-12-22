@@ -86,7 +86,7 @@ Owned by `engine-grok.md` (Invocation): the effort menu is per model, `~/.agents
   | Engine | Images at prompt time |
   |---|---|
   | Claude | `Read` the file |
-  | Codex | `-i/--image <FILE>...` |
+  | Codex | `--image <FILE>`: one picture per launch, not with `--review` |
   | Grok | `--prompt-json` content blocks |
 
 - **Remote MCP connects asynchronously.** A delegate that needs a connector must reach it via `ToolSearch`, which waits for connecting servers. Never conclude a tool is missing from an early tool listing.

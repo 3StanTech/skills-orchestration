@@ -52,7 +52,7 @@ Crashpad "Operation not permitted" and lost 46 checks.
 | Step | Who | What |
 |---|---|---|
 | Capture | the dispatcher (the session) | navigate, resize per breakpoint, screenshot, read page/console/network, measure hard numbers with JavaScript; write artifacts to disk |
-| Assess | the assigned agent | reads the artifacts: Claude `Read`s PNGs, Codex `-i/--image`, Grok `--prompt-json` image blocks |
+| Assess | the assigned agent | reads the artifacts: Claude `Read`s PNGs, Codex `--image` (one per launch, not in a review run), Grok `--prompt-json` image blocks |
 
 - The dispatcher may finish a browser task alone only when every acceptance criterion is objective
   ("zero console errors", "no horizontal overflow at 320px", "tap targets ≥44×44"). Taste goes to a

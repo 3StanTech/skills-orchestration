@@ -65,8 +65,8 @@ Add a row when a probe settles something; correct it when reality changes (probe
 
 ## Prompt and output contract
 
-For long tasks, write the complete prompt to a unique scratchpad file and use
-`--prompt-file`. For image inputs use `--prompt-json`; for exact structured output
+For long tasks, write the complete prompt to a unique scratchpad file and pass it as
+`contract.md` §4 says. For image inputs use `--prompt-json` alone, long or short; for exact structured output
 use `--json-schema`. The wrapper supplies `--verbatim` for the supplied task.
 Add `--max-turns` only when the approved task explicitly authorizes a turn cap.
 
