@@ -29,6 +29,7 @@ BASELINE_GROK_MODEL = "grok-4.5"
 # Catalogs live in the sibling headless skill; resolve from this file so clones and installs agree.
 HEADLESS_DATA = Path(__file__).resolve().parents[2] / "headless" / "data"
 GROK_CATALOG = HEADLESS_DATA / "grok-models.json"
+CLAUDE_CATALOG = HEADLESS_DATA / "claude-models.json"
 
 
 def load_grok_catalog(path: Path) -> dict[str, set[str]]:
@@ -41,6 +42,16 @@ def load_grok_catalog(path: Path) -> dict[str, set[str]]:
     return {name: set(spec.get("efforts", [])) for name, spec in data.get("models", {}).items()}
 
 
+def load_claude_catalog(path: Path) -> dict[str, dict[str, Any]]:
+    """Claude rows (efforts, fast) from the file the headless wrapper enforces, so a new
+    model needs one catalog edit. An unreadable file approves no Claude model."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data.get("models", {})
+
+
 FAMILIES = {"gpt", "grok", "claude"}
 ALL_EFFORTS = {"low", "medium", "high", "xhigh", "max", "ultra"}
 DEFAULT_EFFORTS = {
@@ -51,12 +62,10 @@ DEFAULT_EFFORTS = {
     "claude": {"low", "medium", "high", "xhigh", "max"},
 }
 SPEEDS = {"standard", "fast"}
-CLAUDE_FAST_MODELS = {"claude-opus-5", "claude-opus-4-8"}
 LANES = {"A", "B", "C"}
 DEFAULT_MODELS = {
     "gpt": {"gpt-6-astra", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.5"},
     "grok": {BASELINE_GROK_MODEL},
-    "claude": {"claude-fable-5", "claude-opus-5", "claude-opus-4-8", "claude-sonnet-5"},
 }
 EXECUTORS = {"native-agent", "codex-cli", "grok-cli", "claude-cli"}
 
@@ -143,6 +152,7 @@ def model_catalog(args: argparse.Namespace) -> dict[str, set[str]]:
     grok = set(load_grok_catalog(args.grok_catalog))
     grok.add(args.grok_model)
     catalog["grok"] = grok
+    catalog["claude"] = set(load_claude_catalog(args.claude_catalog))
     if args.gpt_model:
         catalog["gpt"] = set(args.gpt_model)
     for item in args.model:
@@ -159,6 +169,8 @@ def model_catalog(args: argparse.Namespace) -> dict[str, set[str]]:
 def effort_catalog(args: argparse.Namespace) -> dict[str, set[str]]:
     catalog = {target: set(efforts) for target, efforts in DEFAULT_EFFORTS.items()}
     catalog.update(load_grok_catalog(args.grok_catalog))
+    catalog.update({name: set(spec.get("efforts", []))
+                    for name, spec in load_claude_catalog(args.claude_catalog).items()})
     overrides: dict[str, set[str]] = {}
     for item in args.supported_effort:
         try:
@@ -170,6 +182,10 @@ def effort_catalog(args: argparse.Namespace) -> dict[str, set[str]]:
         overrides.setdefault(target, set()).add(effort)
     catalog.update(overrides)
     return catalog
+
+
+def claude_fast_models(args: argparse.Namespace) -> set[str]:
+    return {name for name, spec in load_claude_catalog(args.claude_catalog).items() if spec.get("fast")}
 
 
 def supported_efforts(catalog: dict[str, set[str]], family: str, model: str) -> set[str]:
@@ -337,6 +353,7 @@ def validate_identity(
     label: str,
     models: dict[str, set[str]],
     efforts: dict[str, set[str]],
+    claude_fast: set[str],
 ) -> tuple[str, str, str, str]:
     family = record.get("family")
     model = record.get("model")
@@ -353,15 +370,16 @@ def validate_identity(
         fail(f"{label}: explicit speed must be standard or fast")
     if family == "grok" and speed != "standard":
         fail(f"{label}: Grok has no fast-mode control; speed must be standard")
-    if speed == "fast" and family == "claude" and model not in CLAUDE_FAST_MODELS:
-        fail(f"{label}: Claude fast mode is supported only by Opus models")
+    if speed == "fast" and family == "claude" and model not in claude_fast:
+        fail(f"{label}: Claude fast mode is not supported by {model}")
     if speed == "fast" and family == "grok":
         fail(f"{label}: Grok has no WarFleet fast-mode control")
     return family, model, effort, speed
 
 
 def validate_muster(
-    data: dict[str, Any], models: dict[str, set[str]], efforts: dict[str, set[str]]
+    data: dict[str, Any], models: dict[str, set[str]], efforts: dict[str, set[str]],
+    claude_fast: set[str],
 ) -> list[tuple[str, str, str, str]]:
     muster = data.get("muster")
     if not isinstance(muster, dict):
@@ -381,20 +399,20 @@ def validate_muster(
     if not isinstance(admirals, list) or not 1 <= len(admirals) <= 2 or any(not isinstance(i, dict) for i in admirals):
         fail("muster must contain one or two Admirals")
     for index, admiral in enumerate(admirals, start=1):
-        validate_identity(admiral, f"admiral[{index}]", models, efforts)
+        validate_identity(admiral, f"admiral[{index}]", models, efforts, claude_fast)
     if muster.get("secondary_admiral", len(admirals) == 2) != (len(admirals) == 2):
         fail("muster secondary_admiral flag contradicts the Admiral count")
 
     general = muster.get("general")
     if not isinstance(general, dict):
         fail("muster must contain exactly one General object")
-    validate_identity(general, "general", models, efforts)
+    validate_identity(general, "general", models, efforts, claude_fast)
 
     infantry = muster.get("infantry")
     if not isinstance(infantry, list) or not infantry or any(not isinstance(i, dict) for i in infantry):
         fail("muster must contain at least one Infantry tier")
     identities = [
-        validate_identity(item, f"infantry[{index}]", models, efforts)
+        validate_identity(item, f"infantry[{index}]", models, efforts, claude_fast)
         for index, item in enumerate(infantry, start=1)
     ]
 
@@ -459,7 +477,8 @@ def validate(path: Path, args: argparse.Namespace) -> None:
     tasks = task_list(data)
     models = model_catalog(args)
     efforts = effort_catalog(args)
-    infantry_identities = set(validate_muster(data, models, efforts))
+    claude_fast = claude_fast_models(args)
+    infantry_identities = set(validate_muster(data, models, efforts, claude_fast))
     mission_context = absolute_field(data, "mission_context", "manifest")
     approved = approved_records(data, args.roster)
     auth = auth_records(args.auth)
@@ -480,7 +499,7 @@ def validate(path: Path, args: argparse.Namespace) -> None:
             fail(f"{task_id}: wave must be a positive integer")
         wave_by_id[task_id] = wave
 
-        identity = validate_identity(task, task_id, models, efforts)
+        identity = validate_identity(task, task_id, models, efforts, claude_fast)
         family, model, effort, speed = identity
         if identity not in infantry_identities:
             fail(f"{task_id}: model/effort/speed identity is outside the approved Infantry roster")
@@ -571,6 +590,8 @@ def parse_args() -> argparse.Namespace:
                         help="live Grok default from ~/.agents/skills/headless/scripts/resolve-grok-model.sh")
     parser.add_argument("--grok-catalog", type=Path, default=GROK_CATALOG,
                         help="per-model Grok effort table (headless data/grok-models.json)")
+    parser.add_argument("--claude-catalog", type=Path, default=CLAUDE_CATALOG,
+                        help="Claude models, efforts and fast support (headless data/claude-models.json)")
     parser.add_argument("--gpt-model", action="append", default=[], help="currently exposed GPT model id; repeat for each")
     parser.add_argument("--model", action="append", default=[], help="additional exact model in FAMILY=MODEL form")
     parser.add_argument("--supported-effort", action="append", default=[], help="live supported effort in FAMILY_OR_MODEL=LEVEL form")

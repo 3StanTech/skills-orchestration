@@ -158,9 +158,9 @@ integration step.
    from `route.py menu`), then launch it fresh with the packet and both failures; a failed
    escalation → `blocked`. Launch, auth or tier errors never
    switch family; report them verbatim.
-   3b. **Audit effort bump:** a failed first work-audit re-check raises the fixer one effort
+   3b. **Audit effort bump:** a first work-audit re-check that leaves product items raises the fixer one effort
    level on the same model, once per audit, outside this ladder, when work-audit Phase 6 says it
-   applies (not for a coverage gap alone or a fixer already at the top effort; `routes.md` §4, last row).
+   applies (never for checker items or a coverage gap alone, nor for a fixer already at the top effort; `routes.md` §4, last row).
 4. **Refusals stop the agent.** A refusal of an intended action stops it; a lane's sandbox limit
    does not (`headless/references/contract.md` §5b). The dispatcher asks the owner.
    Destructive steps approved in planning (deleting files, dropping data) are dispatcher-owned.

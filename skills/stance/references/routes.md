@@ -79,7 +79,7 @@ transcript: `route.py check-model --transcript <subagent jsonl> --expect <model 
 | Acceptance fails the dispatcher's re-run (1st) | same owner repairs, given the failing command and its output | yes |
 | Acceptance fails again (2nd) | **ask the owner** for the escalation tier (menu from `route.py menu`; any family), then launch it fresh with the packet and both failure outputs | — |
 | Escalated attempt fails | mark the task `blocked` and report | — |
-| Audit re-check 1 leaves items (work-audit Phase 6) | when Phase 6's bump applies, the fixer repairs one effort level up, same model, once; a session fixer uses one same-model agent or subagent. A coverage gap alone reruns the engine; a fixer at the model's top effort asks the owner (Phase 6) | no |
+| Audit re-check 1 leaves product items (work-audit Phase 6) | when Phase 6's bump applies, the fixer repairs one effort level up, same model, once; a session fixer uses one same-model agent or subagent. A coverage gap alone reruns the engine; a fixer at the model's top effort asks the owner (Phase 6) | no |
 
 Only `acceptance` failures (see `returned_by` in §5) move a task down this ladder. Seam, review and
 dispatcher-check returns go back to the owner as ordinary repairs and never trigger escalation.

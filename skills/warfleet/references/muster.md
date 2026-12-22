@@ -12,7 +12,7 @@ Loaded at the very start of a run, before anything is read or analysed.
 - **The free-form `Other` box is the escape hatch** for anything the menu does not list — a second
   Admiral, a share split, a role instruction, an off-menu tier, or **`fast`** on a model that
   supports it (`Opus 5.5 High fast`, `GPT 6.2 Sol High fast`, `GPT 6 Luna max fast`). The compiler understands
-  all of it. `fast` on Grok, Fable, or Sonnet is `INVALID` — those models have no fast mode.
+  all of it. `fast` on Grok, or on a Claude model the catalog does not mark `fast` (Opus 5.6, every Sonnet), is `INVALID`.
 - **Only the root dispatcher may call the clickable-input tool.** If WarFleet is somehow entered
   inside a subagent, hand the tool-shaped question back to the root. Use available native
   controls (for example `request_user_input` in Plan Mode or `request_user_input_async`
@@ -30,7 +30,7 @@ Loaded at the very start of a run, before anything is read or analysed.
                  [--split <fam><pct>/<fam><pct>]
 ```
 
-Prose counts too: *"warfleet this with Opus 5.5 high as admiral, Grok 4.6 xhigh infantry, vibin"*
+Prose counts too: *"warfleet this with Opus 5.6 high as admiral, Grok 4.6 xhigh infantry, vibin"*
 answers popups 1 and 3 plus the stance. Any unnamed roster role still gets its popup.
 
 **Implementation-performance language selects `tweakin` only inside a WarFleet run
@@ -89,11 +89,11 @@ a model or adding a fake choice. Preserve natural-language answers verbatim for 
 ### Popup 1 — Fleet Admiral
 
 ~~~json
-{"questions":[{"header":"Fleet Admiral","id":"fleet_admiral","question":"Fleet Admiral: model + effort?","multiSelect":false,"options":[{"label":"Opus 5.5 High","description":"Claude Opus 5.5 at high effort, standard speed."},{"label":"Grok 4.6 High","description":"Grok 4.6 at high effort, standard speed."},{"label":"GPT 6.2 Sol High","description":"GPT 6.2 Sol at high effort, standard speed."},{"label":"Fable 5.1 High","description":"Claude Fable 5.1 at high effort, standard speed."}]}]}
+{"questions":[{"header":"Fleet Admiral","id":"fleet_admiral","question":"Fleet Admiral: model + effort?","multiSelect":false,"options":[{"label":"Opus 5.6 High","description":"Claude Opus 5.6 at high effort, standard speed."},{"label":"Grok 4.6 High","description":"Grok 4.6 at high effort, standard speed."},{"label":"GPT 6.2 Sol High","description":"GPT 6.2 Sol at high effort, standard speed."},{"label":"Fable 5.2 High","description":"Claude Fable 5.2 at high effort, standard speed."}]}]}
 ~~~
 
 To muster a **second Admiral** — one that reviews the draft plan and owns the final review — the user
-types both in `Other`, joined by `+`: `Opus 5.5 high + GPT 6.2 Sol high`. One or two is the accepted range.
+types both in `Other`, joined by `+`: `Opus 5.6 high + GPT 6.2 Sol high`. One or two is the accepted range.
 
 > **The instant Popup 1 returns: launch the Admiral's Stage A recon in the background, and go
 > straight to Popup 2 without waiting for it.** Do not poll it, do not read its output, do not mention
@@ -104,7 +104,7 @@ types both in `Other`, joined by `+`: `Opus 5.5 high + GPT 6.2 Sol high`. One or
 ### Popup 2 — General
 
 ~~~json
-{"questions":[{"header":"General","id":"general","question":"General: model + effort?","multiSelect":false,"options":[{"label":"GPT 6.2 Sol High","description":"GPT 6.2 Sol at high effort, standard speed."},{"label":"Grok 4.6 High","description":"Grok 4.6 at high effort, standard speed."},{"label":"Opus 5.5 High","description":"Claude Opus 5.5 at high effort, standard speed."},{"label":"Grok 4.6 Medium","description":"Grok 4.6 at medium effort, standard speed."}]}]}
+{"questions":[{"header":"General","id":"general","question":"General: model + effort?","multiSelect":false,"options":[{"label":"GPT 6.2 Sol High","description":"GPT 6.2 Sol at high effort, standard speed."},{"label":"Grok 4.6 High","description":"Grok 4.6 at high effort, standard speed."},{"label":"Opus 5.6 High","description":"Claude Opus 5.6 at high effort, standard speed."},{"label":"Grok 4.6 Medium","description":"Grok 4.6 at medium effort, standard speed."}]}]}
 ~~~
 
 ### Popup 3 — Infantry
@@ -200,7 +200,7 @@ on the system having deterministic behavior where no choice is offered.
 
 | Dimension | Resolution |
 |---|---|
-| Speed | `standard`, unless the answer explicitly says `fast` (GPT any model; Claude Opus 5 / 4.8 only) |
+| Speed | `standard`, unless the answer explicitly says `fast` (GPT any model; Claude only where `headless/data/claude-models.json` says `fast: true`) |
 | Allocation | Task fit, unless fixed percentages are present |
 | Parallelism | Parallelize independent tasks; serialize browser driving and overlapping file edits |
 | Subagents | Stated stance or announced Vibin default; size each Infantry `max_total` from task need |
@@ -234,7 +234,7 @@ yourself. Stage A may overlap the remaining muster questions; do not claim time 
 
 The three answers, recorded stance, and user's plan approval authorize **exactly** the compiler's canonical roster
 and nothing else. Every launch preserves the exact family, model, effort, speed, lane, and session
-id. For GPT, `fast` maps to `service_tier: priority`. For Claude Opus, `fast` maps to session-scoped
+id. For GPT, `fast` maps to `service_tier: priority`. For Claude, `fast` maps to session-scoped
 `fastMode: true` and `standard` maps explicitly to `false`, so a unit can never inherit or mutate the
 user's global preference. **A failed health check never silently removes or replaces a selected
 model** — availability is the user's call.

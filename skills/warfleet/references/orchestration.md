@@ -247,8 +247,8 @@ use the already-authorized same-model CLI wrapper. Never pass an argument absent
 the live native schema and never substitute a model.
 
 **Claude unit** — `../headless/scripts/run-claude.sh` with the manifest's `--speed standard|fast`. The
-wrapper applies a session-scoped `fastMode` setting. Never offer or pass fast mode for non-Opus
-Claude models. Pass `--auth <auth file> --task-id <id>`. Never use `--bare` or `--safe-mode`.
+wrapper applies a session-scoped `fastMode` setting. Never offer or pass fast mode for a
+Claude model the catalog does not mark `fast: true`. Pass `--auth <auth file> --task-id <id>`. Never use `--bare` or `--safe-mode`.
 Full form (all hosts):
 
 ```
