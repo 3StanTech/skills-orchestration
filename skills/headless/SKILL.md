@@ -34,7 +34,8 @@ needs (network, browser, writes outside the workspace) is in
 - Model and effort are both required; speed is standard unless the owner says fast (still
   pass `--speed` explicitly). **Words-as-ask:** a tier the
   user already named is the answer; ask only for a missing half, in one question round.
-  Extraction, not inference.
+  Extraction, not inference. When genuinely unsure whether a phrase names a tier, ask, also when
+  an approved roster exists.
 - **Every launch asks** unless the owner named the tier in the request or approved a plan roster
   that names it, or work-audit Phase 6's effort bump applies (its tier is a
   standing authorization, passed as `--named`). With a named or roster tier, resolve the route:
@@ -67,8 +68,8 @@ needs (network, browser, writes outside the workspace) is in
 ## 3. Launch through the wrapper only
 
 - Use the wrappers, one literal invocation per command, with `--cwd`, `--lane A|B|C`,
-  `--model`, `--effort` (and `--speed` for Claude and Codex) and one prompt source
-  (`--prompt-file` for anything long).
+  `--model`, `--effort` (and `--speed` for Claude and Codex) and one prompt source (anything
+  long by the engine's file flag or `"$(cat <file>)"`; short ones may stay inline).
 - Lane C needs `--approve-lane-c yes`.
 - Claude: `--settings FILE` merges a settings JSON object (e.g. a hook for a verification run)
   into the run's settings; the wrapper's `fastMode` still follows `--speed`.

@@ -36,7 +36,8 @@ cross-family review).
   `python3 ~/.agents/skills/stance/scripts/route.py resolve --task-type <t> --host <host> [--named M:E[:S]] [--roster M:E[:S]]`.
   A tier named in the request wins, then the approved roster, then the Phase 6 bump tier. Exit 3 → ask the owner (no tier
   named, or a roster tier on a family marked inactive in `headless/data/families.json`): one
-  question round built from `route.py menu`, nothing preselected. Exit 2 → a blocker, never a substitution. The auditor is always the owner's choice: one named in
+  question round built from `route.py menu`, nothing preselected; words-as-ask, extraction not
+  inference. Exit 2 → a blocker, never a substitution. The auditor is always the owner's choice: one named in
   the request, else the approved plan's Reviewer, else asked (§6).
 - **Planning vs implementing:** in `/explore`, `/create-plan` or plan mode, the stance and tiers
   fill the plan's Orchestration section and launch nothing. In `/implement` or an explicit

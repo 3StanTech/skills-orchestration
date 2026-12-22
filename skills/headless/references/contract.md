@@ -16,7 +16,7 @@ The rules every headless worker obeys. Read this once per delegation. The engine
 
 Disk is truth: the engine references are a summary that goes stale when the vendor ships. If you haven't checked, say so ("I don't know whether Grok can generate images; let me check").
 
-Configured is not usable either: confirm the capability works **in the lane you plan to use**. For example, `chrome-devtools` is configured for both engines and dies in every sandboxed lane (lane C only, §4). Settled results go in that engine's confirmed-capability table. When a task depends on a capability marked ⚠️, open the prompt with the smoke test (§4).
+Configured is not usable either: confirm the capability works **in the lane you plan to use**. For example, `chrome-devtools` is configured for both engines and dies in every sandboxed lane (lane C only, §4). Settled results go in that engine's confirmed-capability table: do not re-litigate them, and correct a row when reality changes. When a task depends on a capability marked ⚠️, open the prompt with the smoke test (§4).
 
 ## 0c. Engine defaults are hostile: pin everything, every call
 
@@ -79,7 +79,7 @@ Owned by `engine-grok.md` (Invocation): the effort menu is per model, `~/.agents
 
 - The user's task text goes in **verbatim**. Do not restate conversation history.
 - Add only what the delegate cannot know: absolute working directory, specific file paths named earlier, and hard constraints (e.g. a repo's "no template brand names" grep rule when touching client sites).
-- **Long or multi-line prompts go via file, not inline** (shell escaping): write the spec to `<scratchpad>/<engine>-task-<slug>.md` and pass it with `--prompt-file`, or by the engine's own file route where that flag does not apply (Grok image prompts: `--prompt-json "$(cat <file>)"`). Short one-liners may stay inline.
+- **Long or multi-line prompts go via file, not inline** (shell escaping): write the spec to `<scratchpad>/<engine>-task-<slug>.md` and pass it by the engine's file flag (`--prompt-file`) or `"$(cat <file>)"` (for Grok image prompts, `--prompt-json "$(cat <file>)"`). Short one-liners may stay inline.
 - **Skill bridging:** delegates cannot resolve Claude slash commands. Replace `/impeccable` etc. with "Read and follow the instructions in `~/.agents/skills/<name>/SKILL.md`" (or `~/.claude/skills/<name>/` for Claude-only skills); verify the path exists first; plugin skills live under `~/.claude/plugins/`. Forward the skill's *mode argument* (e.g. "live") as intent, with a note of what it means.
 - **Browser and network routing** (dispatcher drives and the delegate judges, lane by capability, one browser at a time) and the **smoke test** that opens any network- or browser-dependent prompt live in `~/.agents/skills/stance/references/capabilities.md` §1–§4. A delegate never drives a browser, in a standalone task either: capture first, then give it the pictures.
 
