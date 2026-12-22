@@ -4,7 +4,7 @@ set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 usage() {
-  echo "usage: run-grok.sh --cwd DIR --lane A|B|C --model ID --effort LEVEL [--session UUID | --resume UUID] (--prompt-file FILE | --prompt-json JSON | --prompt TEXT) [--json-schema JSON] [--max-turns N] [--approve-lane-c yes] [--auth FILE --task-id ID] [--log FILE] [--dry-run]"
+  echo "usage: run-grok.sh --cwd DIR --lane A|B|C --model ID --effort LEVEL [--session UUID | --resume UUID] (--prompt-file FILE | --prompt-json JSON | --prompt TEXT) [--json-schema JSON] [--max-turns N] [--approve-lane-c yes] [--log FILE] [--dry-run]"
 }
 
 model=
@@ -21,8 +21,6 @@ max_turns=
 approve_lane_c=no
 log_file=
 dry_run=no
-auth=
-task_id=
 prompt_sources=0
 seen=" "
 
@@ -58,8 +56,6 @@ while [ "$#" -gt 0 ]; do
     --approve-lane-c) need_value "$@"; approve_lane_c=$2; shift 2 ;;
     --log) need_value "$@"; log_file=$2; shift 2 ;;
     --dry-run) dry_run=yes; shift ;;
-    --auth) need_value "$@"; auth=$2; shift 2 ;;
-    --task-id) need_value "$@"; task_id=$2; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "ERROR: unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -104,13 +100,6 @@ case ",$allowed," in
   *) echo "ERROR: $model does not accept effort '$effort'; supported: $allowed" >&2; exit 2 ;;
 esac
 
-
-# WarFleet roster check: a tagged launch must match its user-approved entry.
-if [ -n "$auth" ] || [ -n "$task_id" ]; then
-  [ -n "$auth" ] && [ -n "$task_id" ] || { echo "ERROR: --auth and --task-id go together" >&2; exit 2; }
-  python3 "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/check-auth.py" --auth "$auth" --task-id "$task_id" \
-    --model "$model" --effort "$effort" --speed "standard" || exit 2
-fi
 
 [ -n "$prompt_file" ] || [ -n "$prompt_json" ] || [ -n "$prompt" ] || {
   echo "ERROR: one of --prompt-file, --prompt-json, or --prompt is required" >&2

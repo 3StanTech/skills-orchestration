@@ -1,7 +1,7 @@
 # Capability routing — which lane, family and owner a task actually needs
 
-The single home for capability routing. `stance`, `create-plan`, `implement`, `headless` and
-`warfleet` point here instead of restating it. Engine flags and quirks stay in
+The single home for capability routing. `stance`, `create-plan`, `implement` and
+`headless` point here instead of restating it. Engine flags and quirks stay in
 `~/.agents/skills/headless/references/engine-*.md`; the shared delegation contract stays in
 `headless/references/contract.md`. Every rule below came from a real run that failed without it.
 

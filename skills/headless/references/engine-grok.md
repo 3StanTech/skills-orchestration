@@ -11,7 +11,7 @@ Require an explicit model and effort on every run, exactly as for a GPT delegati
 
 The model is **selected explicitly, never defaulted or aliased**. Run `scripts/resolve-grok-model.sh` for discovery and pass the concrete id the user selected; build the model menu from `grok_available` and each effort menu from that model's `grok_efforts_` line. `grok-build-latest` is not a launchable id — the catalog lists only concrete ids, so passing the alias fails at launch, and an unresolved alias also defeats any verbatim authorization comparison. If the resolver reports `grok_unknown=<id>`, an uncharacterized model shipped: add its row to `grok-models.json` from that model's `reasoning_efforts` in `~/.grok/models_cache.json`; only if the cache lacks it, ask the user — never guess a tier. If resolution fails entirely, use the known set, say so in one line, and never drop Grok over it.
 
-Use a fresh UUID for unrelated work. Resume only a session created for the current task. The wrapper injects `--no-memory`, including on resume; callers do not pass it. Do not disable subagents by default. In WarFleet, pass the Admiral-approved total descendant budget in the prompt; Grok may stop below it but must not exceed it.
+Use a fresh UUID for unrelated work. Resume only a session created for the current task. The wrapper injects `--no-memory`, including on resume; callers do not pass it. Do not disable subagents by default.
 
 ## Lane selection
 

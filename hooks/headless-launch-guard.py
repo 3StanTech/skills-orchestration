@@ -3,7 +3,7 @@
 
 Every headless worker must start through a headless wrapper
 (~/.agents/skills/headless/scripts/run-{claude,codex,grok}.sh). The wrappers enforce
-explicit model/effort/speed from their catalogs and the WarFleet roster check, so this
+explicit model/effort/speed from their catalogs, so this
 guard only has to stop launches that bypass them:
 
   codex <anything but a management subcommand>   e.g. codex exec, codex resume, codex "..."
@@ -162,8 +162,8 @@ def main() -> None:
             sys.stderr.write(
                 f"BLOCKED by headless launch guard: {reason}.\n"
                 f"Launch workers only through {WRAPPERS.format(engine=engine)} with explicit "
-                "--model/--effort (and --speed for Claude/Codex); WarFleet units also pass "
-                "--auth/--task-id. Management and read-only commands are allowed. Ask the user "
+                "--model/--effort (and --speed for Claude/Codex). "
+                "Management and read-only commands are allowed. Ask the user "
                 "if this block looks wrong; never reshape a command to slip past it.\n")
             # Hosts that read a stdout decision instead of exit 2 (Hermes) block on this line.
             print(json.dumps({"decision": "block", "reason": f"headless launch guard: {reason}"}))

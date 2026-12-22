@@ -1,6 +1,6 @@
 # skills-orchestration
 
-How implementation work is split, staffed and verified across agents: stances and agent tiers, headless Claude/Codex/Grok workers, and the WarFleet multi-model workflow. Works with Claude Code, Codex and Grok through the shared `~/.agents/skills` folder.
+How implementation work is split, staffed and verified across agents: stances and agent tiers, and headless Claude/Codex/Grok workers. Works with Claude Code, Codex and Grok through the shared `~/.agents/skills` folder.
 
 ## Contents
 
@@ -8,7 +8,6 @@ How implementation work is split, staffed and verified across agents: stances an
 | ----- | ---- |
 | `stance` | Tweakin / vibin / chillin stances, tier resolution, context packets, verification and outcome logging |
 | `headless` | Launch a separate Claude Code, Codex or Grok worker with explicit model, effort, speed and lane, and relay its report |
-| `warfleet` | Hierarchical multi-model execution: Admiral plans, General gates waves, Infantry executes |
 
 The `hooks/` folder holds the headless launch guard and its test.
 
@@ -52,7 +51,7 @@ Merge it into any hooks you already have. Codex (`~/.codex/hooks.json`) and Grok
 
 ### 4. Model choice and family availability
 
-**Every launch asks you for model + effort**, unless you name a tier yourself (`implement using <model-id> <effort> <chillin|vibin|tweakin>`) or approve a plan whose roster names one. Nothing pre-sets a tier, with one standing exception you set: when a first audit re-check leaves items and work-audit Phase 6's bump applies, the fixer repairs one effort level up on the same model, once (`routes.md` §4). A coverage gap alone reruns the missing check instead, and a fixer already at the model's top effort asks you. The auditor that reviews finished work is always asked (or confirmed) by you, and so is the escalation tier when a task fails its acceptance twice. Stance is separate: session-only implementation or no agents/subagents means Chillin; Vibin applies only without a stance or delegation constraint. Menus come from `python3 ~/.agents/skills/stance/scripts/route.py menu` (model IDs and efforts from `skills/headless/data/*.json` and `codex debug models --bundled`), with no option preselected.
+**Every launch asks you for model + effort**, unless you name a tier yourself (`implement using <model-id> <effort> <chillin|vibin|tweakin>`) or approve a plan whose roster names one. Nothing pre-sets a tier, with one standing exception you set: when a first audit re-check leaves product items and work-audit Phase 6's bump applies, the fixer repairs one effort level up on the same model, once (`routes.md` §4). A coverage gap alone reruns the missing check instead, and a fixer already at the model's top effort asks you. The auditor that reviews finished work is always asked (or confirmed) by you, and so is the escalation tier when a task fails its acceptance twice. Stance is separate: session-only implementation or no agents/subagents means Chillin; Vibin applies only without a stance or delegation constraint. Menus come from `python3 ~/.agents/skills/stance/scripts/route.py menu` (model IDs and efforts from `skills/headless/data/*.json` and `codex debug models --bundled`), with no option preselected.
 
 `install.sh` created `skills/headless/data/families.json` with every family on. If you have no plan or subscription for a family (GPT or Grok, say), set it to `{"active": false, "reason": "..."}`: it then drops out of the menus, and a plan roster tier on it stops to ask you. A tier you name yourself still runs. Check the file with `python3 ~/.agents/skills/stance/scripts/route.py validate`. Rules: `skills/stance/references/routes.md`.
 
@@ -69,7 +68,7 @@ The skills defer to `~/AGENTS.md` for your personal rules. `skills-workcycle` sh
 ```sh
 ~/.agents/bundles/skills-orchestration/install.sh --check
 cd ~/.agents/bundles/skills-orchestration
-for s in warfleet stance headless; do python3 -m unittest discover -s skills/$s/tests; done
+for s in stance headless; do python3 -m unittest discover -s skills/$s/tests; done
 python3 -m unittest discover -s hooks -p 'test_*.py'
 ```
 

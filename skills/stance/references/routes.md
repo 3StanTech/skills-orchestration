@@ -63,7 +63,7 @@ headless wrapper.
 
 **Exact-ID cases go headless** (`run-claude.sh`, which always pins the concrete ID): pinning an
 older model (Opus 4.8, Sonnet 5, Fable 5), holding back a just-released model, fast mode (subagents
-inherit the session's speed), reproducing or comparing a past run, and WarFleet units.
+inherit the session's speed), and reproducing or comparing a past run.
 
 **Alias check.** In Claude Code the subagent tool only takes family aliases, so
 `claude-models.json` records what each alias resolves to. After the run, verify the subagent's
