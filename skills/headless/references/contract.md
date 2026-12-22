@@ -32,8 +32,9 @@ The wrappers (`scripts/run-grok.sh`, `scripts/run-codex.sh`, `scripts/run-claude
 The delegated model's output quality depends **only** on the model + effort chosen for it, never on your own, so ferry as little text as possible without corrupting the task.
 
 - Never spawn a subagent just to run the Bash call.
-- **Standalone request:** relay the original report or exact requested output without silent correction. If you disagree, label that observation separately.
+- **Standalone request:** relay the original report or exact requested output without silent correction. It costs you four things only: the ask, one Bash call, reading the final message, relaying it.
 - **Orchestrated implementation:** return compact evidence summaries and artifact paths to the planner. Preserve exact errors, explicit verbatim requests, and the original report as artifacts. Summaries must not change findings.
+- In both modes, label your own disagreement as a separate observation; never silently rewrite a finding.
 - Reverify only when the user requested it, the plan assigns verification, or required acceptance makes it part of the current role.
 
 ## 2. Lanes
@@ -78,7 +79,7 @@ Owned by `engine-grok.md` (Invocation): the effort menu is per model, `~/.agents
 
 - The user's task text goes in **verbatim**. Do not restate conversation history.
 - Add only what the delegate cannot know: absolute working directory, specific file paths named earlier, and hard constraints (e.g. a repo's "no template brand names" grep rule when touching client sites).
-- **Long or multi-line prompts go via file, not inline** (shell escaping): write the spec to `<scratchpad>/<engine>-task-<slug>.md` and pass it with `--prompt-file`.
+- **Long or multi-line prompts go via file, not inline** (shell escaping): write the spec to `<scratchpad>/<engine>-task-<slug>.md` and pass it with `--prompt-file`, or by the engine's own file route where that flag does not apply (Grok image prompts: `--prompt-json "$(cat <file>)"`). Short one-liners may stay inline.
 - **Skill bridging:** delegates cannot resolve Claude slash commands. Replace `/impeccable` etc. with "Read and follow the instructions in `~/.agents/skills/<name>/SKILL.md`" (or `~/.claude/skills/<name>/` for Claude-only skills); verify the path exists first; plugin skills live under `~/.claude/plugins/`. Forward the skill's *mode argument* (e.g. "live") as intent, with a note of what it means.
 - **Browser and network routing** (dispatcher drives and the delegate judges, lane by capability, one browser at a time) and the **smoke test** that opens any network- or browser-dependent prompt live in `~/.agents/skills/stance/references/capabilities.md` §1–§4. A standalone headless task with no orchestration around it may use the engine's own browser:
 

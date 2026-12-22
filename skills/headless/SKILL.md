@@ -97,5 +97,6 @@ needs (network, browser, writes outside the workspace) is in
 - Never pass a moving alias; use concrete IDs only.
 - Never `--bare` or `--safe-mode` for Claude (both skip hooks).
 - Browser work and `git push` stay with the dispatcher.
+- Never edit auth files, strip tags, or bypass a guard, on any host.
 - After changing a wrapper, catalog or reference, run `python3 -m unittest discover -s tests`,
   `sh tests/test-run-grok.sh` and `sh tests/test-run-codex.sh`, then the drift check.

@@ -26,9 +26,8 @@
 #   grok_model=<id>                    DEPRECATED alias for grok_default; kept so
 #                                      older callers keep working
 #
-# Never pass an alias like `grok-build-latest` — it is not launchable, and an
-# unresolved alias also defeats the hook's verbatim auth-file comparison. Resolve,
-# then pass the concrete id.
+# Never pass an alias like `grok-build-latest`: it is not launchable. Resolve, then
+# pass the concrete id.
 
 set -eu
 
