@@ -10,7 +10,8 @@
 #     enumerates nothing, so a bad tier only fails after the call is billed.
 #
 # A live model missing from the JSON is reported as `grok_unknown=<id>`. That is the
-# future-proofing that matters: when a new Grok ships, the caller asks the user
+# future-proofing that matters: when a new Grok ships, the caller copies its efforts from
+# Grok's own cache, or asks the user when the cache lacks them,
 # instead of guessing an effort menu for a model nobody has characterized.
 #
 # Output (stdout, parseable):
@@ -26,9 +27,8 @@
 #   grok_model=<id>                    DEPRECATED alias for grok_default; kept so
 #                                      older callers keep working
 #
-# Never pass an alias like `grok-build-latest` — it is not launchable, and an
-# unresolved alias also defeats the hook's verbatim auth-file comparison. Resolve,
-# then pass the concrete id.
+# Never pass an alias like `grok-build-latest`: it is not launchable. Resolve, then
+# pass the concrete id.
 
 set -eu
 

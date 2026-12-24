@@ -1,7 +1,7 @@
 
 # Engine: Grok (headless Grok Build CLI)
 
-Use Grok as Grok. Preserve its normal system prompt, skills, plugins, tools, connectors, image capabilities, and web access. Act as a courier: build the narrowest safe invocation, run it, and relay the final report verbatim.
+Use Grok as Grok. Preserve its normal system prompt, skills, plugins, tools, connectors, image capabilities, and web access. For a standalone request, act as a courier: build the narrowest safe invocation, run it, and relay the final report verbatim. Inside orchestration, report as `contract.md` §1 says.
 
 ## Invocation
 
@@ -9,9 +9,9 @@ Require an explicit model and effort on every run, exactly as for a GPT delegati
 
 **The effort menu depends on the model.** `grok-4.7`, `grok-4.7-build-fast` and `grok-4.6` accept low, medium, high, xhigh; `grok-4.5` accepts low, medium, high and has **no xhigh**. The CLI flag is free text, but Grok caches the server's per-model `reasoning_efforts` in `~/.grok/models_cache.json` (refreshed by `grok models`). `grok-models.json` is the launch authority the wrapper enforces; the resolver reports `grok_effort_drift_<id>` when the cache disagrees, and the fix is to copy the cached ids into the JSON.
 
-The model is **selected explicitly, never defaulted or aliased**. Run `scripts/resolve-grok-model.sh` for discovery and pass the concrete id the user selected; build the model menu from `grok_available` and each effort menu from that model's `grok_efforts_` line. `grok-build-latest` is not a launchable id — the catalog lists only concrete ids, so passing the alias fails at launch, and an unresolved alias also defeats any verbatim authorization comparison. If the resolver reports `grok_unknown=<id>`, an uncharacterized model shipped: add its row to `grok-models.json` from that model's `reasoning_efforts` in `~/.grok/models_cache.json`; only if the cache lacks it, ask the user — never guess a tier. If resolution fails entirely, use the known set, say so in one line, and never drop Grok over it.
+The model is **selected explicitly, never defaulted or aliased**. Run `scripts/resolve-grok-model.sh` for discovery and pass the concrete id the user selected; build the model menu from `grok_available` and each effort menu from that model's `grok_efforts_` line. `grok-build-latest` is not a launchable id — the catalog lists only concrete ids, so passing the alias fails at launch. If the resolver reports `grok_unknown=<id>`, an uncharacterized model shipped: add its row to `grok-models.json` from that model's `reasoning_efforts` in `~/.grok/models_cache.json`; only if the cache lacks it, ask the user — never guess a tier. If resolution fails entirely, use the known set, say so in one line, and never drop Grok over it.
 
-Use a fresh UUID for unrelated work. Resume only a session created for the current task. The wrapper injects `--no-memory`, including on resume; callers do not pass it. Do not disable subagents by default. In WarFleet, pass the Admiral-approved total descendant budget in the prompt; Grok may stop below it but must not exceed it.
+Use a fresh UUID for unrelated work. Resume only a session created for the current task. The wrapper injects `--no-memory`, including on resume; callers do not pass it. Do not disable subagents by default.
 
 ## Lane selection
 
@@ -21,7 +21,7 @@ Choose the least-permissive lane that can complete the task:
   Grok's internal `--sandbox read-only`).
 - B — edit files inside the current workspace: `--lane B` (internal
   `--sandbox workspace`).
-- C — browser processes, installs, or writes outside the workspace: `--lane C`
+- C — installs, or writes outside the workspace: `--lane C`
   (internal `--sandbox off`).
 
 `--lane A|B|C` is the only public lane interface. Never pass Grok's internal
@@ -65,8 +65,8 @@ Add a row when a probe settles something; correct it when reality changes (probe
 
 ## Prompt and output contract
 
-For long tasks, write the complete prompt to a unique scratchpad file and use
-`--prompt-file`. For image inputs use `--prompt-json`; for exact structured output
+For long tasks, write the complete prompt to a unique scratchpad file and pass it as
+`contract.md` §4 says. For image inputs use `--prompt-json` alone, long or short; for exact structured output
 use `--json-schema`. The wrapper supplies `--verbatim` for the supplied task.
 Add `--max-turns` only when the approved task explicitly authorizes a turn cap.
 
@@ -80,7 +80,7 @@ BLOCKERS: <verbatim error and what you tried, or none>
 NOTES: <one-line anything else the user should know>
 ~~~
 
-Relay Grok's final report and footer verbatim. Do not summarize, correct, substitute another model, or silently reduce capabilities. If Grok reports an authentication failure, show the exact error and ask the user to run grok login; never edit authentication files.
+For a standalone request, relay Grok's final report and footer verbatim; inside orchestration, report as `contract.md` §1 says. Never correct a finding, substitute another model, or silently reduce capabilities. If Grok reports an authentication failure, show the exact error and ask the user to run grok login; never edit authentication files.
 
 ## Wrapper
 

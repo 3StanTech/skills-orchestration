@@ -2,7 +2,7 @@
 set -eu
 
 usage() {
-  echo "usage: run-claude.sh --cwd DIR --model MODEL --effort low|medium|high|xhigh|max --speed standard|fast --lane A|B|C [--session UUID | --resume UUID] [--prompt-file FILE] [--chrome] [--output-format text|json|stream-json] [--max-budget-usd N] [--add-dir DIR] [--allow-tools RULES] [--settings FILE] [--approve-lane-c yes] [--auth FILE --task-id ID] [--dry-run]"
+  echo "usage: run-claude.sh --cwd DIR --model MODEL --effort low|medium|high|xhigh|max --speed standard|fast --lane A|B|C [--session UUID | --resume UUID] [--prompt-file FILE] [--chrome] [--output-format text|json|stream-json] [--max-budget-usd N] [--add-dir DIR] [--allow-tools RULES] [--settings FILE] [--approve-lane-c yes] [--dry-run]"
 }
 
 cwd=
@@ -16,8 +16,6 @@ prompt_file=
 chrome=no
 approve_lane_c=no
 dry_run=no
-auth=
-task_id=
 output_format=
 max_budget=
 add_dir=
@@ -45,8 +43,6 @@ while [ "$#" -gt 0 ]; do
     --resume) need_value "$@"; resume=$2; shift 2 ;;
     --prompt-file) need_value "$@"; prompt_file=$2; shift 2 ;;
     --dry-run) dry_run=yes; shift ;;
-    --auth) need_value "$@"; auth=$2; shift 2 ;;
-    --task-id) need_value "$@"; task_id=$2; shift 2 ;;
     --chrome) chrome=yes; shift ;;
     --output-format) need_value "$@"; output_format=$2; shift 2 ;;
     --max-budget-usd) need_value "$@"; max_budget=$2; shift 2 ;;
@@ -118,13 +114,6 @@ if [ "$lane" = C ] && [ "$approve_lane_c" != yes ]; then
 fi
 [ -z "$session" ] || [ -z "$resume" ] || { echo "ERROR: choose --session or --resume, not both" >&2; exit 2; }
 
-
-# WarFleet roster check: a tagged launch must match its user-approved entry.
-if [ -n "$auth" ] || [ -n "$task_id" ]; then
-  [ -n "$auth" ] && [ -n "$task_id" ] || { echo "ERROR: --auth and --task-id go together" >&2; exit 2; }
-  python3 "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/check-auth.py" --auth "$auth" --task-id "$task_id" \
-    --model "$model" --effort "$effort" --speed "$speed" || exit 2
-fi
 
 # Buffer once outside the workspace to validate before launch without changing
 # prompt bytes or putting private prompt text in argv. With --prompt-file, stdin is

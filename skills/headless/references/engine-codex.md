@@ -81,9 +81,7 @@ creates a unique output directory under the system temporary directory and print
 courier requests retain the core's verbatim contract; orchestrated work may return
 its compact findings and acceptance status with the original artifact available.
 
-WarFleet invocations carry `# warfleet-task:<id>`. The hook checks the parsed
-model/effort against the session's approved auth record. Never remove tags, alter
-auth records or bypass hooks to get around rejection. Shell-hook enforcement is
+Never bypass hooks to get around a rejection. Shell-hook enforcement is
 route-specific and cannot enforce ownership on every native edit tool.
 
 ## Verification

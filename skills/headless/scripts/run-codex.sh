@@ -7,7 +7,7 @@
 # Disable the configured app-owned node_repl server for headless execution.
 #
 # The headless launch guard allows this wrapper by name and blocks raw `codex exec`.
-# Tier and WarFleet roster checks live here. Do not rename it without updating
+# Tier checks live here. Do not rename it without updating
 # ~/.agents/hooks/headless-launch-guard.py.
 
 set -eu
@@ -20,7 +20,7 @@ usage: run-codex.sh --cwd DIR --model ID --effort LEVEL --lane A|B|C
                     [--resume ID] [--output-schema FILE] [--add-dir DIR]
                     [--image FILE] [--profile NAME] [--ephemeral]
                     [--review] [--review-base BRANCH | --review-commit SHA | --review-uncommitted]
-                    [--approve-lane-c yes] [--auth FILE --task-id ID]
+                    [--approve-lane-c yes]
                     [--force-direct] [--dry-run]
 
   Models and efforts are validated against `codex debug models --bundled` for
@@ -61,8 +61,6 @@ review_selectors=0
 approve_lane_c=no
 force_direct=no
 dry_run=no
-auth=
-task_id=
 
 seen=" "
 need_value() {
@@ -95,8 +93,6 @@ while [ "$#" -gt 0 ]; do
     --approve-lane-c) need_value "$@"; approve_lane_c=$2; shift 2 ;;
     --force-direct) force_direct=yes; shift ;;
     --dry-run) dry_run=yes; shift ;;
-    --auth) need_value "$@"; auth=$2; shift 2 ;;
-    --task-id) need_value "$@"; task_id=$2; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "ERROR: unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -146,13 +142,6 @@ case "$speed" in
   *) echo "ERROR: --speed must be standard or fast" >&2; exit 2 ;;
 esac
 
-
-# WarFleet roster check: a tagged launch must match its user-approved entry.
-if [ -n "$auth" ] || [ -n "$task_id" ]; then
-  [ -n "$auth" ] && [ -n "$task_id" ] || { echo "ERROR: --auth and --task-id go together" >&2; exit 2; }
-  python3 "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/check-auth.py" --auth "$auth" --task-id "$task_id" \
-    --model "$model" --effort "$effort" --speed "$speed" || exit 2
-fi
 
 [ -z "$prompt_file" ] || [ -z "$prompt" ] || { echo "ERROR: choose --prompt-file or --prompt, not both" >&2; exit 2; }
 [ -z "$prompt_file" ] || { [ -f "$prompt_file" ] && [ -r "$prompt_file" ]; } || { echo "ERROR: prompt file not found: $prompt_file" >&2; exit 2; }

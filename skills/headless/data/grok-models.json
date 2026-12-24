@@ -9,8 +9,7 @@
     "flags any live model missing here as `grok_unknown`, and flags a model whose cached efforts differ",
     "from this file as `grok_effort_drift_<id>`, so a new release or a changed effort set surfaces.",
     "",
-    "When a new Grok model ships or drifts: update its row here from the cache, then update the menu note",
-    "in warfleet/references/muster.md. Nothing else needs to change."
+    "When a new Grok model ships or drifts: update its row here from the cache. Nothing else needs to change."
   ],
   "baseline": "grok-4.5",
   "models": {
