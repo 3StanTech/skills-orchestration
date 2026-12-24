@@ -63,7 +63,9 @@ The session (or planner) always coordinates, integrates, and keeps tasks too sma
 
 - Going below a default needs a one-line reason in the plan or run log.
 - An explicit no-delegation instruction also rules out Chillin's optional reviewer or capability
-  agent; do not substitute a headless worker for a prohibited subagent.
+  agent; do not substitute a headless worker for a prohibited subagent. "No agents", "no helpers"
+  and "no subagents" are such an instruction. "Sole implementer" and "only this session implements"
+  limit only who builds, so the one optional agent stays allowed.
 - Correctness and acceptance never change with the stance.
 - The same defaults apply to every route and every host, including mixed rosters.
 
