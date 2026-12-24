@@ -25,7 +25,8 @@ jobs:
           LC_ALL: C  # read bytes: in UTF-8, grep leaves out a line in an old encoding
         run: |
           paths='/[U]sers/[A-Za-z0-9._-]+|/[h]ome/[A-Za-z0-9._-]+'
-          marks='[C]o-authored-by:|[C]laude-session:|[c]laude-projects-attribution|[c]laude\.ai/code/(session|project)|[G]enerated (with|by) .{0,3}(claude|codex|grok)|noreply@([a]nthropic|openai)\.com'
+          char=$'[^\x80-\xbf][\x80-\xbf]*'  # one UTF-8 character, as bytes
+          marks='[C]o-authored-by:|[C]laude-session:|[c]laude-projects-attribution|[c]laude\.ai/code/(session|project)|[G]enerated (with|by) ('"$char"'){0,3}(claude|codex|grok)|noreply@([a]nthropic|openai)\.com'
           # grep and git grep exit 1 for "nothing found"; anything higher is an error and fails the step
           files=$(git grep -nIoE "$paths") || [ $? = 1 ]
           messages=$(git log --format=%B)
