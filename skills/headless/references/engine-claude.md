@@ -49,7 +49,7 @@ Use scripts/run-claude.sh to make model, effort, speed, lane, session, Chrome, a
 `run-claude.sh --dry-run` validates identity, speed, lane and nonempty prompt input,
 then prints arguments without launching Claude or displaying private prompt text.
 Use exactly one prompt file or stdin. With `--prompt-file`, stdin is never read, so an
-open caller pipe cannot stall the launch (fixed 2026-10-06); still launch background
+open caller pipe cannot stall the launch; still launch background
 agents with stdin closed. Lane B runs only the shell commands the plan's
 allowed checks (`--allow-tools`) and the project's `.claude/settings.local.json` allow; brief agents to run one command per call
 (compound commands are refused). Duplicate options, empty input, missing
