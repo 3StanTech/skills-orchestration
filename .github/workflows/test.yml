@@ -22,6 +22,7 @@ jobs:
       - name: public text (no home paths, no authorship marks)
         env:
           BASE: ${{ github.event.pull_request.base.sha }}  # empty on a push to main
+          LC_ALL: C  # read bytes: in UTF-8, grep leaves out a line in an old encoding
         run: |
           paths='/[U]sers/[A-Za-z0-9._-]+|/[h]ome/[A-Za-z0-9._-]+'
           marks='[C]o-authored-by:|[C]laude-session:|[c]laude-projects-attribution|[c]laude\.ai/code/(session|project)|[G]enerated (with|by) .{0,3}(claude|codex|grok)|noreply@([a]nthropic|openai)\.com'
