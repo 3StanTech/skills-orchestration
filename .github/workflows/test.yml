@@ -20,12 +20,18 @@ jobs:
         with:
           python-version: "3.12"
       - name: public text (no home paths, no authorship marks)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}  # empty on a push to main
         run: |
           paths='/[U]sers/[A-Za-z0-9._-]+|/[h]ome/[A-Za-z0-9._-]+'
           marks='[C]o-authored-by:|[C]laude-session:|[c]laude-projects-attribution|[c]laude\.ai/code/(session|project)|[G]enerated (with|by) .{0,3}(claude|codex|grok)|noreply@([a]nthropic|openai)\.com'
           # grep and git grep exit 1 for "nothing found"; anything higher is an error and fails the step
           files=$(git grep -nIoE "$paths") || [ $? = 1 ]
           messages=$(git log --format=%B)
+          # a pull request's own commits: text added in one and removed in a later one is still public
+          patch=$([ -z "$BASE" ] || git log -p --diff-merges=first-parent --format= "$BASE..HEAD")
+          added=$(grep '^+' <<< "$patch" | grep -v '^+++ b/') || [ $? = 1 ]
+          messages+=$'\n'"$added"
           said=$(grep -oE "$paths" <<< "$messages") || [ $? = 1 ]
           bad=$(grep -vE '(^|:)/home/user$|^$' <<< "$files"$'\n'"$said") || [ $? = 1 ]
           files=$(git grep -nIiE "$marks") || [ $? = 1 ]
