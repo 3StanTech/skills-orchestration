@@ -14,3 +14,5 @@ Read this before editing `headless` (its SKILL.md, `contract.md` and three engin
 **Before calling an edit done,** grep every skill in the set for the superseded claim and, if the `workspace-hygiene` skill is installed, run its drift check (`python3 ~/.agents/skills/workspace-hygiene/scripts/check-drift.py`): it catches fork drift, stale model ids, effort tables outside their owner, broken links and dead paths; the grep catches prose it cannot. Then verify with a checklist pass over every skill in the set; do not assume the change propagated because you intended it.
 
 **Renaming a wrapper** (`run-grok.sh`, `run-codex.sh`, `run-claude.sh`) without updating `~/.agents/hooks/headless-launch-guard.py`, which recognizes them by name, opens an unguarded path.
+
+**When a model enters a catalog,** run a prompt audit for that model (`/doctor prompt-audit <path>` in Claude Code) on the skills and the policy file. It only proposes; the owner decides each finding.

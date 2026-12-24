@@ -62,7 +62,7 @@ headless wrapper.
 | `hermes`, `pi`, `other` | none | `headless:<engine>` |
 
 **Exact-ID cases go headless** (`run-claude.sh`, which always pins the concrete ID): pinning an
-older model (Opus 4.8, Sonnet 5, Fable 5), holding back a just-released model, fast mode (subagents
+older model (one its alias no longer resolves to), holding back a just-released model, fast mode (subagents
 inherit the session's speed), and reproducing or comparing a past run.
 
 **Alias check.** In Claude Code the subagent tool only takes family aliases, so
@@ -76,19 +76,19 @@ transcript: `route.py check-model --transcript <subagent jsonl> --expect <model 
 |---|---|---|
 | Smoke test fails (`capability probe failed`) | launch the packet's **Fallback** (named by the owner or in the plan) at once | no |
 | Launch, auth or tier error | report verbatim and stop; never switch family | no |
-| Acceptance fails the dispatcher's re-run (1st) | same owner repairs, given the failing command and its output | yes |
+| Acceptance fails the dispatcher's re-run (1st) | same implementer repairs, given the failing command and its output | yes |
 | Acceptance fails again (2nd) | **ask the owner** for the escalation tier (menu from `route.py menu`; any family), then launch it fresh with the packet and both failure outputs | — |
 | Escalated attempt fails | mark the task `blocked` and report | — |
 | Audit re-check 1 leaves product items (work-audit Phase 6) | when Phase 6's bump applies, the fixer repairs one effort level up, same model, once; a session fixer uses one same-model agent or subagent. A coverage gap alone reruns the engine; a fixer at the model's top effort asks the owner (Phase 6) | no |
 
 Only `acceptance` failures (see `returned_by` in §5) move a task down this ladder. Seam, review and
-dispatcher-check returns go back to the owner as ordinary repairs and never trigger escalation.
+dispatcher-check returns go back to the implementer as ordinary repairs and never trigger escalation.
 
 Nothing pre-sets the escalation tier, so no unusable tier is ever launched on its own. The audit
 effort bump is the one standing exception the owner set (2026-11-17): same model, one level, once
 per audit, only when work-audit Phase 6 says it applies; it is not an escalation and never changes family. An
 escalation is a fresh session either way, so crossing families costs no extra context and adds
-different blind spots. For the reviewer, a family none of the task's owners used is the better pick
+different blind spots. For the reviewer, a family none of the task's implementers used is the better pick
 when one is available; the owner may name a same-family auditor (`capabilities.md` §5).
 
 ## 5. Outcome log and review
@@ -110,7 +110,7 @@ cost fields. `--host` must be one of the `resolve` hosts (`claude, codex, grok, 
 
 **Definitions**
 
-- `first_pass` — `yes` when every check in the packet's **Acceptance** passed on the owner's first
+- `first_pass` — `yes` when every check in the packet's **Acceptance** passed on the implementer's first
   report (the dispatcher's re-run included). Returns for any other reason do not make it `no`.
 - `returned_by` — a comma list of what sent the task back, or `none` (the default with
   `--first-pass yes`; required with `--first-pass no`):
@@ -126,7 +126,7 @@ cost fields. `--host` must be one of the `resolve` hosts (`claude, codex, grok, 
   even if it is a `browser:` capture the dispatcher takes; a check not in the packet is
   `dispatcher-check`*. `--first-pass no` must include `acceptance`, and `--first-pass yes` must not
   (`log` and `correct` exit 2 otherwise).
-- `repaired_by` — who did the repairs: `original` (the owner, resumed; default), `fresh-helper`
+- `repaired_by` — who did the repairs: `original` (the implementer, resumed; default), `fresh-helper`
   (a new session at the same tier), `dispatcher`, or `escalation` (the tier the owner named after
 the second acceptance failure).
 - `repairs_of` — set on a row that exists only to repair another task (`--repairs-of <task>`).

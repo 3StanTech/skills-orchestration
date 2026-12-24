@@ -34,7 +34,7 @@ Add a row when a probe settles something; correct it when reality changes (probe
 
 | Capability | Status | How it is reached |
 |---|---|---|
-| Image generation | ⚠️ likely, unverified headless | `~/.codex/generated_images/` holds prior output, so some Codex surface has it. **Not confirmed under headless `codex exec`** — probe before relying on it. |
+| Image generation | ✅ lane B | Proven through `run-codex.sh` 2026-09-29 (`gpt-6-sol` medium, 10 images, about 45 s each); output lands in `~/.codex/generated_images/<thread-id>/`. |
 | `--output-schema <FILE>` on `codex exec` | ✅ confirmed | Constrains the final message to a JSON Schema (Grok's equivalent is `--json-schema`). Direct path only. |
 | `codex exec review` | ✅ confirmed | Review subcommand with `--uncommitted` / `--base <branch>` / `--commit <sha>`; narrower flags than `codex exec` — no `-C`, `--sandbox`, `-p`, or `-i`. |
 

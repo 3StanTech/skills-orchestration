@@ -14,9 +14,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0  # the public text step reads every commit message
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
+      - name: public text (no home paths, no authorship marks)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}  # empty on a push to main
+          LC_ALL: C  # read bytes: in UTF-8, grep leaves out a line in an old encoding
+        run: |
+          paths='/[U]sers/[A-Za-z0-9._-]+|/[h]ome/[A-Za-z0-9._-]+'
+          char=$'[^\x80-\xbf][\x80-\xbf]*'  # one UTF-8 character, as bytes
+          marks='[C]o-authored-by:|[C]laude-session:|[c]laude-projects-attribution|[c]laude\.ai/code/(session|project)|[G]enerated (with|by) ('"$char"'){0,3}(claude|codex|grok)|noreply@([a]nthropic|openai)\.com'
+          # grep and git grep exit 1 for "nothing found"; anything higher is an error and fails the step
+          files=$(git grep -nIoE "$paths") || [ $? = 1 ]
+          messages=$(git log --format=%B)
+          # a pull request's own commits: text added in one and removed in a later one is still public
+          patch=$([ -z "$BASE" ] || git log -p --diff-merges=first-parent --format= "$BASE..HEAD")
+          added=$(grep '^+' <<< "$patch" | grep -v '^+++ b/') || [ $? = 1 ]
+          messages+=$'\n'"$added"
+          said=$(grep -oE "$paths" <<< "$messages") || [ $? = 1 ]
+          bad=$(grep -vE '(^|:)/home/user$|^$' <<< "$files"$'\n'"$said") || [ $? = 1 ]
+          files=$(git grep -nIiE "$marks") || [ $? = 1 ]
+          said=$(grep -niE "$marks" <<< "$messages") || [ $? = 1 ]
+          bad=$(grep . <<< "$bad"$'\n'"$files"$'\n'"$said") || [ $? = 1 ]
+          [ -z "$bad" ] || { echo "$bad"; echo "public text check: see the lines above"; exit 1; }
       - name: stance suite
         run: python3 -m unittest discover -s skills/stance/tests
       - name: headless suite
