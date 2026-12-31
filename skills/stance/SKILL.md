@@ -26,11 +26,11 @@ cross-family review).
   as possible without sacrificing quality" mean tweakin. "Sole implementer", "only
   this session implements", "no agents", "no helpers" or "no subagents" mean **Chillin**, even without
   a stance name. Apply those constraints before defaults. Only when neither a stance nor
-  a delegation constraint is stated, announce exactly:
+  a delegation constraint is stated, write exactly, on the progress checklist (in chat without one):
   **"No stance was specified, so I'll use Vibin."**
 - **Tier per task:** every launch asks the owner for model + effort, unless the owner named a
   tier in the request or approved a plan roster that names one, or work-audit Phase 6's effort bump
-  applies (its tier is a standing authorization: pass it as `--named`, send the notice). Classify each delegated task
+  applies (its tier is a standing authorization: pass it as `--named`, post the one-line notice). Classify each delegated task
   (`plan`, `mechanical`, `standard`, `hard`, `review`, `network`; browser work is `visual` and
   stays with the session), then resolve it:
   `python3 ~/.agents/skills/stance/scripts/route.py resolve --task-type <t> --host <host> [--named M:E[:S]] [--roster M:E[:S]]`.
@@ -139,10 +139,12 @@ integration step.
    from `route.py menu`), then launch it fresh with the packet and both failures; a failed
    escalation → `blocked`. Launch, auth or tier errors never
    switch family; report them verbatim.
-   3b. **Audit effort bump:** a first work-audit re-check that leaves product items raises the fixer one effort
-   level on the same model, never above `xhigh` (a fixer already at `xhigh` hands over to a fresh agent at
-   `xhigh`), once per audit, outside this ladder, when work-audit Phase 6 says it applies (never for checker
-   items or a coverage gap alone; `routes.md` §4, last row).
+   3b. **Audit effort bump:** when a first work-audit re-check leaves product items and work-audit Phase 6
+   says the bump applies (never for checker items or a coverage gap alone), the same model repairs them, once
+   per audit, outside this ladder (`routes.md` §4, last row). Below `xhigh` with a next level at or below
+   `xhigh`: raise to that level. At `xhigh`: a fresh agent at `xhigh`. Above `xhigh`, or below it with no
+   such next level: ask the owner. A handover the owner ruled out (no agents, or a sole or session-only
+   implementer) is always a question instead.
 4. **Refusals stop the agent.** A refusal of an intended action stops it; a lane's sandbox limit
    does not (`headless/references/contract.md` §5b). The dispatcher asks the owner.
    Destructive steps approved in planning (deleting files, dropping data) are dispatcher-owned.
