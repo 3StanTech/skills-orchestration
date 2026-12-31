@@ -140,8 +140,9 @@ integration step.
    escalation → `blocked`. Launch, auth or tier errors never
    switch family; report them verbatim.
    3b. **Audit effort bump:** a first work-audit re-check that leaves product items raises the fixer one effort
-   level on the same model, once per audit, outside this ladder, when work-audit Phase 6 says it
-   applies (never for checker items or a coverage gap alone, nor for a fixer already at the top effort; `routes.md` §4, last row).
+   level on the same model, never above `xhigh` (a fixer already at `xhigh` hands over to a fresh agent at
+   `xhigh`), once per audit, outside this ladder, when work-audit Phase 6 says it applies (never for checker
+   items or a coverage gap alone; `routes.md` §4, last row).
 4. **Refusals stop the agent.** A refusal of an intended action stops it; a lane's sandbox limit
    does not (`headless/references/contract.md` §5b). The dispatcher asks the owner.
    Destructive steps approved in planning (deleting files, dropping data) are dispatcher-owned.

@@ -24,7 +24,7 @@ and the outcome log; it never picks a tier.
    half.
 2. The **approved plan roster** (Orchestration row).
 3. The **audit effort-bump tier** (work-audit Phase 6, when it applies): the fixer's model one effort
-   level up, a standing owner authorization (§4). Pass it as `--named`; the owner gets the one-line
+   level up, at most `xhigh`, a standing owner authorization (§4). Pass it as `--named`; the owner gets the one-line
    notice, not a question.
 4. Otherwise **ask the owner** for model + effort. Speed is standard unless the owner says fast; never ask for it.
 
@@ -79,13 +79,13 @@ transcript: `route.py check-model --transcript <subagent jsonl> --expect <model 
 | Acceptance fails the dispatcher's re-run (1st) | same implementer repairs, given the failing command and its output | yes |
 | Acceptance fails again (2nd) | **ask the owner** for the escalation tier (menu from `route.py menu`; any family), then launch it fresh with the packet and both failure outputs | — |
 | Escalated attempt fails | mark the task `blocked` and report | — |
-| Audit re-check 1 leaves product items (work-audit Phase 6) | when Phase 6's bump applies, the fixer repairs one effort level up, same model, once; a session fixer uses one same-model agent or subagent. A coverage gap alone reruns the engine; a fixer at the model's top effort asks the owner (Phase 6) | no |
+| Audit re-check 1 leaves product items (work-audit Phase 6) | when Phase 6's bump applies, the fixer repairs one effort level up, same model, at most `xhigh` (from `xhigh`: a fresh agent at `xhigh`), once; a session fixer uses one same-model agent or subagent. A coverage gap alone reruns the engine; a fixer above `xhigh`, or at the top of a model that stops below it, asks the owner (Phase 6) | no |
 
 Only `acceptance` failures (see `returned_by` in §5) move a task down this ladder. Seam, review and
 dispatcher-check returns go back to the implementer as ordinary repairs and never trigger escalation.
 
 Nothing pre-sets the escalation tier, so no unusable tier is ever launched on its own. The audit
-effort bump is the one standing exception the owner set (2026-11-17): same model, one level, once
+effort bump is the one standing exception the owner set (2026-11-17, capped 2026-12-31): same model, one level and at most `xhigh`, once
 per audit, only when work-audit Phase 6 says it applies; it is not an escalation and never changes family. An
 escalation is a fresh session either way, so crossing families costs no extra context and adds
 different blind spots. For the reviewer, a family none of the task's implementers used is the better pick
